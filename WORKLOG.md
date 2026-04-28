@@ -19,6 +19,9 @@ Build a local 3v3 Savage Survival simulator that helps judge each 1v1 result fro
   - `displayPowerAfter` / "表示パワー 戦闘後" input for each fighter.
   - If screenshot-read displayed power exists, measured battle-after movement is used before the estimated soldier-loss movement.
   - Metrics now show adopted before/after power, battle-after movement, and alive soldiers.
+- Recovery hardening adds:
+  - `RECOVERY.md` with restart instructions for future Codex threads.
+  - `scripts/checkpoint.ps1` for manual or interval Git checkpoints.
 
 ## Current Hypothesis
 
@@ -41,6 +44,12 @@ One complete battle set is enough to start. More samples will improve model cali
 3. Adjust app inputs if screenshots include missing stat types.
 4. Calibrate the power drop and 1v1 probability model against the real battle result.
 5. Add persistence or import/export once the stat shape stabilizes.
+
+## Recovery Workflow
+
+- Manual checkpoint: `.\scripts\checkpoint.ps1 -Message "Manual checkpoint"`
+- Interval checkpoint while working: `.\scripts\checkpoint.ps1 -Message "Autosave" -WatchSeconds 60`
+- If another Codex thread stops responding, start a new one in this folder and read `RECOVERY.md`, this worklog, `git log --oneline --decorate -5`, and `git status --short`.
 
 ## Verification Notes
 
