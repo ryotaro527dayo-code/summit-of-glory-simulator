@@ -72,7 +72,7 @@
         <h2>モデルの考え方</h2>
         <p>
           兵士数、実死亡兵士数、ティア、バフ、恐竜補正、撃破数、キャラクタースキルから戦闘前パワーと現在パワーを作ります。
-          実死亡兵士数によるパワー低下率が大きいほど不利になるように各1対1の勝率を計算し、3戦全体の勝敗も再現します。
+          スクショで表示パワーの戦闘前後が読める場合は、その実測変動を優先して各1対1の勝率を計算し、3戦全体の勝敗も再現します。
           実戦結果を見ながら、パワー変動の重みを調整してください。
         </p>
       </section>
@@ -150,6 +150,14 @@
           <input class="formation-power" type="number" min="0" step="1" />
         </label>
         <label>
+          表示パワー 戦闘前
+          <input class="display-power-before" type="number" min="0" step="1" />
+        </label>
+        <label>
+          表示パワー 戦闘後
+          <input class="display-power-after" type="number" min="0" step="1" />
+        </label>
+        <label>
           攻撃平均 %
           <input class="attack-buff" type="number" step="0.1" />
         </label>
@@ -172,16 +180,20 @@
       </div>
       <div class="power-metrics">
         <div>
-          <span>戦闘前パワー</span>
+          <span>採用パワー 戦闘前</span>
           <strong class="power-before">0</strong>
         </div>
         <div>
-          <span>現在パワー</span>
+          <span>採用パワー 戦闘後</span>
           <strong class="power-score">0</strong>
         </div>
         <div>
-          <span>変動</span>
+          <span>戦闘後変動</span>
           <strong class="power-drop">0.0%</strong>
+        </div>
+        <div>
+          <span>生存兵士数</span>
+          <strong class="alive-soldiers">0</strong>
         </div>
       </div>
     </template>

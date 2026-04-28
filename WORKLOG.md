@@ -14,6 +14,11 @@ Build a local 3v3 Savage Survival simulator that helps judge each 1v1 result fro
   - Power metrics per fighter: battle-before power, current power, and power drop rate.
   - 1v1 win probability that penalizes larger power drop rates via `loss-weight`.
   - Unused `fields` array removed.
+- Recovery patch in `new-chat-6` adds:
+  - `displayPowerBefore` / "表示パワー 戦闘前" input for each fighter.
+  - `displayPowerAfter` / "表示パワー 戦闘後" input for each fighter.
+  - If screenshot-read displayed power exists, measured battle-after movement is used before the estimated soldier-loss movement.
+  - Metrics now show adopted before/after power, battle-after movement, and alive soldiers.
 
 ## Current Hypothesis
 
@@ -39,6 +44,6 @@ One complete battle set is enough to start. More samples will improve model cali
 
 ## Verification Notes
 
-- `node --check app.js` passes after the WIP changes.
+- `node --check app.js` passes after the WIP changes and the recovery patch.
 - Playwright was not available in this environment.
 - Chrome/Edge headless screenshot commands exited successfully but did not emit screenshot files, so visual verification still needs a normal browser check.

@@ -4,16 +4,16 @@ const matchesEl = document.querySelector("#matches");
 
 const defaultData = [
   {
-    a: { characterName: "Ratnik", odds: 1.85, tier: 8, soldiers: 120499, deadSoldiers: 18000, kills: 0, soldierBuff: 0, dinoBuff: 0, dinoPressure: 0, skill: 0, synergy: 0, formationPower: 10660544, attackBuff: 119.25, defenseBuff: 111.25, hpBuff: 3.38, damageBuff: 2.75, beastPower: 0 },
-    b: { characterName: "敵 1番手", odds: 2.05, tier: 8, soldiers: 110000, deadSoldiers: 36000, kills: 0, soldierBuff: 0, dinoBuff: 0, dinoPressure: 0, skill: 0, synergy: 0, formationPower: 0, attackBuff: 0, defenseBuff: 0, hpBuff: 0, damageBuff: 0, beastPower: 0 },
+    a: { characterName: "A1 Ratnik", odds: 1.85, tier: 8, soldiers: 120499, deadSoldiers: 18000, kills: 0, soldierBuff: 0, dinoBuff: 0, dinoPressure: 0, skill: 0, synergy: 0, formationPower: 10660544, displayPowerBefore: 10660544, displayPowerAfter: 0, attackBuff: 119.25, defenseBuff: 111.25, hpBuff: 3.38, damageBuff: 2.75, beastPower: 0 },
+    b: { characterName: "B1 敵 1番手", odds: 2.05, tier: 8, soldiers: 110000, deadSoldiers: 36000, kills: 0, soldierBuff: 0, dinoBuff: 0, dinoPressure: 0, skill: 0, synergy: 0, formationPower: 0, displayPowerBefore: 0, displayPowerAfter: 0, attackBuff: 0, defenseBuff: 0, hpBuff: 0, damageBuff: 0, beastPower: 0 },
   },
   {
-    a: { characterName: "左 2番手", odds: 1.92, tier: 9, soldiers: 72000, deadSoldiers: 21000, kills: 35000, soldierBuff: 160, dinoBuff: 18, dinoPressure: 6, skill: 15, synergy: 0, formationPower: 0, attackBuff: 0, defenseBuff: 0, hpBuff: 0, damageBuff: 0, beastPower: 0 },
-    b: { characterName: "右 2番手", odds: 1.95, tier: 9, soldiers: 76000, deadSoldiers: 17000, kills: 33000, soldierBuff: 154, dinoBuff: 25, dinoPressure: 4, skill: 12, synergy: 0, formationPower: 0, attackBuff: 0, defenseBuff: 0, hpBuff: 0, damageBuff: 0, beastPower: 0 },
+    a: { characterName: "左 2番手", odds: 1.92, tier: 9, soldiers: 72000, deadSoldiers: 21000, kills: 35000, soldierBuff: 160, dinoBuff: 18, dinoPressure: 6, skill: 15, synergy: 0, formationPower: 0, displayPowerBefore: 0, displayPowerAfter: 0, attackBuff: 0, defenseBuff: 0, hpBuff: 0, damageBuff: 0, beastPower: 0 },
+    b: { characterName: "右 2番手", odds: 1.95, tier: 9, soldiers: 76000, deadSoldiers: 17000, kills: 33000, soldierBuff: 154, dinoBuff: 25, dinoPressure: 4, skill: 12, synergy: 0, formationPower: 0, displayPowerBefore: 0, displayPowerAfter: 0, attackBuff: 0, defenseBuff: 0, hpBuff: 0, damageBuff: 0, beastPower: 0 },
   },
   {
-    a: { characterName: "左 3番手", odds: 2.1, tier: 7, soldiers: 105000, deadSoldiers: 44000, kills: 46000, soldierBuff: 118, dinoBuff: 15, dinoPressure: 10, skill: 16, synergy: 0, formationPower: 0, attackBuff: 0, defenseBuff: 0, hpBuff: 0, damageBuff: 0, beastPower: 0 },
-    b: { characterName: "右 3番手", odds: 1.78, tier: 8, soldiers: 96000, deadSoldiers: 22000, kills: 41000, soldierBuff: 130, dinoBuff: 22, dinoPressure: 9, skill: 14, synergy: 0, formationPower: 0, attackBuff: 0, defenseBuff: 0, hpBuff: 0, damageBuff: 0, beastPower: 0 },
+    a: { characterName: "左 3番手", odds: 2.1, tier: 7, soldiers: 105000, deadSoldiers: 44000, kills: 46000, soldierBuff: 118, dinoBuff: 15, dinoPressure: 10, skill: 16, synergy: 0, formationPower: 0, displayPowerBefore: 0, displayPowerAfter: 0, attackBuff: 0, defenseBuff: 0, hpBuff: 0, damageBuff: 0, beastPower: 0 },
+    b: { characterName: "右 3番手", odds: 1.78, tier: 8, soldiers: 96000, deadSoldiers: 22000, kills: 41000, soldierBuff: 130, dinoBuff: 22, dinoPressure: 9, skill: 14, synergy: 0, formationPower: 0, displayPowerBefore: 0, displayPowerAfter: 0, attackBuff: 0, defenseBuff: 0, hpBuff: 0, damageBuff: 0, beastPower: 0 },
   },
 ];
 
@@ -35,6 +35,8 @@ function createFighter(data) {
     skill: ".skill",
     synergy: ".synergy",
     formationPower: ".formation-power",
+    displayPowerBefore: ".display-power-before",
+    displayPowerAfter: ".display-power-after",
     attackBuff: ".attack-buff",
     defenseBuff: ".defense-buff",
     hpBuff: ".hp-buff",
@@ -97,11 +99,15 @@ function powerBreakdown(fighter) {
   const soldiers = Math.max(0, fighter.soldiers);
   const deadSoldiers = Math.min(soldiers, Math.max(0, fighter.deadSoldiers || 0));
   const aliveSoldiers = Math.max(0, soldiers - deadSoldiers);
-  const before = powerScore(fighter, soldiers);
-  const current = powerScore(fighter, aliveSoldiers);
+  const estimatedBefore = powerScore(fighter, soldiers);
+  const estimatedCurrent = powerScore(fighter, aliveSoldiers);
+  const displayBefore = Math.max(0, fighter.displayPowerBefore || 0);
+  const displayAfter = Math.max(0, fighter.displayPowerAfter || 0);
+  const before = displayBefore || estimatedBefore;
+  const current = displayAfter || estimatedCurrent;
   const drop = Math.max(0, before - current);
   const dropRate = before > 0 ? drop / before : 0;
-  return { before, current, drop, dropRate, aliveSoldiers, deadSoldiers };
+  return { before, current, drop, dropRate, aliveSoldiers, deadSoldiers, estimatedBefore, estimatedCurrent };
 }
 
 function randomNormal() {
@@ -215,9 +221,11 @@ function calculate() {
     card.querySelector(".fighter-a .power-before").textContent = formatNumber(aPower.before);
     card.querySelector(".fighter-a .power-score").textContent = formatNumber(aPower.current);
     card.querySelector(".fighter-a .power-drop").textContent = `-${formatPercent(aPower.dropRate)}`;
+    card.querySelector(".fighter-a .alive-soldiers").textContent = formatNumber(aPower.aliveSoldiers);
     card.querySelector(".fighter-b .power-before").textContent = formatNumber(bPower.before);
     card.querySelector(".fighter-b .power-score").textContent = formatNumber(bPower.current);
     card.querySelector(".fighter-b .power-drop").textContent = `-${formatPercent(bPower.dropRate)}`;
+    card.querySelector(".fighter-b .alive-soldiers").textContent = formatNumber(bPower.aliveSoldiers);
   });
 }
 
@@ -242,6 +250,8 @@ document.querySelector("#reset-data").addEventListener("click", () => {
     skill: 0,
     synergy: 0,
     formationPower: 0,
+    displayPowerBefore: 0,
+    displayPowerAfter: 0,
     attackBuff: 0,
     defenseBuff: 0,
     hpBuff: 0,
