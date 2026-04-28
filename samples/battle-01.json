@@ -6,7 +6,7 @@
     "First side detail is A1 Ratnik. Unit type labels are inferred from icons and may need correction if the game uses different names.",
     "The visible detail table totals match the aggregate report: soldiers 120499, kills 25459, deaths 120499.",
     "B1 detail rows were added from follow-up screenshots. B1 row totals match the aggregate report: soldiers 175700, kills 120499, deaths 25459, survived 150241.",
-    "A1 and B1 dinosaur stats/skills were added from ScreenRecording_04-28-2026 18-35-57_1.MP4. Some long skill descriptions are partial where the video frame cut off the bottom text."
+    "A1 and B1 dinosaur stats/skills were added from ScreenRecording_04-28-2026 18-35-57_1.MP4. Long skill descriptions were checked against the scrolled video frames."
   ],
   "matches": [
     {
@@ -67,7 +67,7 @@
             "skills": [
               { "name": "騎戦の共鳴", "level": 1, "effect": "全騎兵の攻撃力10%UP" },
               { "name": "不滅の鉄騎", "level": 1, "effect": "全騎兵のHP2.5%UP" },
-              { "name": "死騎の復讐", "level": 1, "effect": "敵の攻撃で騎兵が致命傷を受けた時、攻撃してきた兵種に瀕死の騎兵が反撃で35%の攻撃ダメージを与える。CD: 7ターン。説明文は一部フレーム外。" }
+              { "name": "死騎の復讐", "level": 1, "effect": "敵の攻撃で騎兵が致命傷を受けた時、攻撃してきた兵種に瀕死の騎兵が反撃で35%の攻撃ダメージを与える。CD: 3ターン。戦闘開始時の自軍の騎兵比率が60%を超えていた場合は発動不可。" }
             ]
           }
         ],
@@ -167,7 +167,7 @@
             "skills": [
               { "name": "騎戦の共鳴", "level": 1, "effect": "全騎兵の攻撃力10%UP" },
               { "name": "不滅の鉄騎", "level": 1, "effect": "全騎兵のHP2.5%UP" },
-              { "name": "死騎の復讐", "level": 1, "effect": "始時の自軍の騎兵比率が60%を超えていた場合は発動不可。説明文は一部フレーム外。" }
+              { "name": "死騎の復讐", "level": 1, "effect": "敵の攻撃で騎兵が致命傷を受けた時、攻撃してきた兵種に瀕死の騎兵が反撃で35%の攻撃ダメージを与える。CD: 3ターン。戦闘開始時の自軍の騎兵比率が60%を超えていた場合は発動不可。" }
             ]
           }
         ],
