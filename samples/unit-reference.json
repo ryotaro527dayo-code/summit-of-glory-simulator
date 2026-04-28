@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "source": "user videos",
+  "notes": [
+    "Reference data for unit/Tier stats and skills. The four videos appear to be grouped by unit family.",
+    "Unit family labels below are inferred from the training-ground title and unit icons; confirm labels if the game uses different official names.",
+    "Full per-Tier extraction is in progress. Keep source video paths so entries can be verified frame-by-frame."
+  ],
+  "sources": [
+    {
+      "family": "brute",
+      "labelJa": "蛮兵",
+      "video": "C:\\Users\\ryota\\Downloads\\ScreenRecording_04-28-2026 19-00-23_1.MP4",
+      "observedTitle": "Lv.22 蛮兵訓練所",
+      "status": "in-progress"
+    },
+    {
+      "family": "cavalry",
+      "labelJa": "騎兵",
+      "video": "C:\\Users\\ryota\\Downloads\\ScreenRecording_04-28-2026 19-01-49_1.MP4",
+      "observedTitle": "Lv.20 騎兵訓練所",
+      "status": "pending"
+    },
+    {
+      "family": "ranged",
+      "labelJa": "弓兵",
+      "video": "C:\\Users\\ryota\\Downloads\\ScreenRecording_04-28-2026 19-02-54_1.MP4",
+      "observedTitle": "Lv.22 射兵訓練所",
+      "status": "pending"
+    },
+    {
+      "family": "beast",
+      "labelJa": "巨獣",
+      "video": "C:\\Users\\ryota\\Downloads\\ScreenRecording_04-28-2026 19-03-53_1.MP4",
+      "observedTitle": "Lv.22 巨獣訓練所",
+      "status": "pending"
+    }
+  ],
+  "units": [
+    {
+      "family": "brute",
+      "tier": 1,
+      "name": "集落守護者 I",
+      "stats": {
+        "attack": 6,
+        "defense": 14,
+        "hp": 8,
+        "power": 1
+      },
+      "skills": [
+        { "name": "ブロック", "effect": "未抽出" },
+        { "name": "筋肉強度", "effect": "未抽出" },
+        { "name": "強壮", "effect": "未抽出" },
+        { "name": "身代わり", "effect": "未抽出" }
+      ],
+      "confidence": "partial"
+    },
+    {
+      "family": "brute",
+      "tier": 2,
+      "name": "集落守護者 II",
+      "stats": {
+        "power": 1.4,
+        "attack": 8,
+        "defense": 19,
+        "hp": 9,
+        "speed": 8,
+        "load": 64,
+        "range": 1,
+        "foodCost": 0.42
+      },
+      "skills": [
+        { "name": "ブロック", "effect": "射兵からの被ダメージDOWN" },
+        { "name": "筋肉強度", "effect": "未抽出" },
+        { "name": "強壮", "effect": "未抽出" }
+      ],
+      "confidence": "partial"
+    }
+  ]
+}
