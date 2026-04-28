@@ -1,23 +1,99 @@
+const STORAGE_KEY = "savage-survival-simulator:v2";
 const matchTemplate = document.querySelector("#match-template");
 const fighterTemplate = document.querySelector("#fighter-template");
 const matchesEl = document.querySelector("#matches");
 
 const defaultData = [
   {
+    actualWinner: "",
     a: { characterName: "A1 Ratnik", odds: 1.85, tier: 8, soldiers: 120499, deadSoldiers: 18000, kills: 0, soldierBuff: 0, dinoBuff: 0, dinoPressure: 0, skill: 0, synergy: 0, formationPower: 10660544, displayPowerBefore: 10660544, displayPowerAfter: 0, attackBuff: 119.25, defenseBuff: 111.25, hpBuff: 3.38, damageBuff: 2.75, beastPower: 0 },
     b: { characterName: "B1 敵 1番手", odds: 2.05, tier: 8, soldiers: 110000, deadSoldiers: 36000, kills: 0, soldierBuff: 0, dinoBuff: 0, dinoPressure: 0, skill: 0, synergy: 0, formationPower: 0, displayPowerBefore: 0, displayPowerAfter: 0, attackBuff: 0, defenseBuff: 0, hpBuff: 0, damageBuff: 0, beastPower: 0 },
   },
   {
+    actualWinner: "",
     a: { characterName: "左 2番手", odds: 1.92, tier: 9, soldiers: 72000, deadSoldiers: 21000, kills: 35000, soldierBuff: 160, dinoBuff: 18, dinoPressure: 6, skill: 15, synergy: 0, formationPower: 0, displayPowerBefore: 0, displayPowerAfter: 0, attackBuff: 0, defenseBuff: 0, hpBuff: 0, damageBuff: 0, beastPower: 0 },
     b: { characterName: "右 2番手", odds: 1.95, tier: 9, soldiers: 76000, deadSoldiers: 17000, kills: 33000, soldierBuff: 154, dinoBuff: 25, dinoPressure: 4, skill: 12, synergy: 0, formationPower: 0, displayPowerBefore: 0, displayPowerAfter: 0, attackBuff: 0, defenseBuff: 0, hpBuff: 0, damageBuff: 0, beastPower: 0 },
   },
   {
+    actualWinner: "",
     a: { characterName: "左 3番手", odds: 2.1, tier: 7, soldiers: 105000, deadSoldiers: 44000, kills: 46000, soldierBuff: 118, dinoBuff: 15, dinoPressure: 10, skill: 16, synergy: 0, formationPower: 0, displayPowerBefore: 0, displayPowerAfter: 0, attackBuff: 0, defenseBuff: 0, hpBuff: 0, damageBuff: 0, beastPower: 0 },
     b: { characterName: "右 3番手", odds: 1.78, tier: 8, soldiers: 96000, deadSoldiers: 22000, kills: 41000, soldierBuff: 130, dinoBuff: 22, dinoPressure: 9, skill: 14, synergy: 0, formationPower: 0, displayPowerBefore: 0, displayPowerAfter: 0, attackBuff: 0, defenseBuff: 0, hpBuff: 0, damageBuff: 0, beastPower: 0 },
   },
 ];
 
-let state = structuredClone(defaultData);
+const saved = loadSavedData();
+let state = normalizeState(saved?.state || defaultData);
+
+function normalizeFighter(fighter, fallbackName) {
+  return {
+    characterName: fallbackName,
+    odds: 2,
+    tier: 1,
+    soldiers: 0,
+    deadSoldiers: 0,
+    kills: 0,
+    soldierBuff: 0,
+    dinoBuff: 0,
+    dinoPressure: 0,
+    skill: 0,
+    synergy: 0,
+    formationPower: 0,
+    displayPowerBefore: 0,
+    displayPowerAfter: 0,
+    attackBuff: 0,
+    defenseBuff: 0,
+    hpBuff: 0,
+    damageBuff: 0,
+    beastPower: 0,
+    ...fighter,
+  };
+}
+
+function normalizeState(matches) {
+  return Array.from({ length: 3 }, (_, index) => {
+    const match = matches[index] || {};
+    return {
+      actualWinner: match.actualWinner || "",
+      a: normalizeFighter(match.a, `左 ${index + 1}番手`),
+      b: normalizeFighter(match.b, `右 ${index + 1}番手`),
+    };
+  });
+}
+
+function loadSavedData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function collectControls() {
+  return {
+    iterations: document.querySelector("#iterations").value,
+    variance: document.querySelector("#variance").value,
+    lossWeight: document.querySelector("#loss-weight").value,
+  };
+}
+
+function restoreControls(controls = {}) {
+  if (controls.iterations) document.querySelector("#iterations").value = controls.iterations;
+  if (controls.variance) document.querySelector("#variance").value = controls.variance;
+  if (controls.lossWeight) document.querySelector("#loss-weight").value = controls.lossWeight;
+}
+
+function saveData() {
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify({
+      version: 2,
+      savedAt: new Date().toISOString(),
+      controls: collectControls(),
+      state,
+    }),
+  );
+}
 
 function createFighter(data) {
   const node = fighterTemplate.content.cloneNode(true);
@@ -58,8 +134,12 @@ function render() {
     const node = matchTemplate.content.cloneNode(true);
     const fighterA = node.querySelector(".fighter-a");
     const fighterB = node.querySelector(".fighter-b");
+    const actualWinner = node.querySelector(".actual-winner");
     node.querySelector(".match-label").textContent = `MATCH ${index + 1}`;
     node.querySelector(".match-title").textContent = `${match.a.characterName || "左"} vs ${match.b.characterName || "右"}`;
+    actualWinner.value = match.actualWinner || "";
+    actualWinner.dataset.match = index;
+    actualWinner.addEventListener("change", handleActualWinner);
     fighterA.dataset.side = "a";
     fighterA.dataset.match = index;
     fighterB.dataset.side = "b";
@@ -79,6 +159,14 @@ function handleInput(event) {
   const key = input.dataset.key;
   state[matchIndex][side][key] = key === "characterName" ? input.value : Number(input.value || 0);
   calculate();
+  saveData();
+}
+
+function handleActualWinner(event) {
+  const matchIndex = Number(event.target.dataset.match);
+  state[matchIndex].actualWinner = event.target.value;
+  calculate();
+  saveData();
 }
 
 function getNumber(id) {
@@ -132,9 +220,9 @@ function duelProbability(a, b) {
 
 function runSeries(matchProbabilities, iterations) {
   let teamAWins = 0;
-  let patternA20 = 0;
+  let patternA30 = 0;
   let patternA21 = 0;
-  let patternB20 = 0;
+  let patternB30 = 0;
   let patternB21 = 0;
   const singleWins = [0, 0, 0];
 
@@ -153,16 +241,29 @@ function runSeries(matchProbabilities, iterations) {
     }
     if (aScore > bScore) {
       teamAWins += 1;
-      if (aScore === 3) patternA20 += 1;
+      if (aScore === 3) patternA30 += 1;
       else patternA21 += 1;
     } else if (bScore === 3) {
-      patternB20 += 1;
+      patternB30 += 1;
     } else {
       patternB21 += 1;
     }
   }
 
-  return { teamAWins, patternA20, patternA21, patternB20, patternB21, singleWins };
+  return { teamAWins, patternA30, patternA21, patternB30, patternB21, singleWins };
+}
+
+function summarizeActualResults(probabilities) {
+  const filled = state.filter((match) => match.actualWinner).length;
+  const aWins = state.filter((match) => match.actualWinner === "a").length;
+  const bWins = state.filter((match) => match.actualWinner === "b").length;
+  const hits = state.filter((match, index) => {
+    if (!match.actualWinner) return false;
+    const predicted = probabilities[index] >= 0.5 ? "a" : "b";
+    return predicted === match.actualWinner;
+  }).length;
+
+  return { filled, aWins, bWins, hits };
 }
 
 function formatPercent(value) {
@@ -183,6 +284,7 @@ function calculate() {
 
   const probabilities = state.map((match) => duelProbability(match.a, match.b));
   const result = runSeries(probabilities, iterations);
+  const actual = summarizeActualResults(probabilities);
   const aSeries = result.teamAWins / iterations;
   const bSeries = 1 - aSeries;
   const aOdds = state.reduce((sum, match) => sum + Number(match.a.odds || 1), 0) / 3;
@@ -204,18 +306,23 @@ function calculate() {
   document.querySelector("#confidence").textContent = edge > 0.18 ? "優位差大" : edge > 0.08 ? "優位差あり" : "接戦";
 
   const patterns = [
-    ["左 3-0", result.patternA20],
+    ["左 3-0", result.patternA30],
     ["左 2-1", result.patternA21],
-    ["右 3-0", result.patternB20],
+    ["右 3-0", result.patternB30],
     ["右 2-1", result.patternB21],
   ].sort((a, b) => b[1] - a[1]);
   document.querySelector("#series-pattern").textContent = `${patterns[0][0]} ${formatPercent(patterns[0][1] / iterations)}`;
+
+  document.querySelector("#actual-result").textContent = actual.filled ? `左 ${actual.aWins} - 右 ${actual.bWins}` : "未入力";
+  document.querySelector("#model-accuracy").textContent = actual.filled ? `予測一致 ${actual.hits}/${actual.filled}` : "実際の勝者を選択";
 
   document.querySelectorAll(".match-card").forEach((card, index) => {
     const match = state[index];
     const aPower = powerBreakdown(match.a);
     const bPower = powerBreakdown(match.b);
     const winrate = result.singleWins[index] / iterations;
+    const predictedWinner = probabilities[index] >= 0.5 ? "a" : "b";
+    const predictionCheck = card.querySelector(".prediction-check");
     card.querySelector(".match-title").textContent = `${match.a.characterName || "左"} vs ${match.b.characterName || "右"}`;
     card.querySelector(".match-winrate").textContent = `左 ${formatPercent(winrate)}`;
     card.querySelector(".fighter-a .power-before").textContent = formatNumber(aPower.before);
@@ -226,43 +333,80 @@ function calculate() {
     card.querySelector(".fighter-b .power-score").textContent = formatNumber(bPower.current);
     card.querySelector(".fighter-b .power-drop").textContent = `-${formatPercent(bPower.dropRate)}`;
     card.querySelector(".fighter-b .alive-soldiers").textContent = formatNumber(bPower.aliveSoldiers);
+
+    predictionCheck.classList.remove("is-hit", "is-miss");
+    if (!match.actualWinner) {
+      predictionCheck.textContent = `予測: ${predictedWinner === "a" ? "左" : "右"}`;
+    } else if (match.actualWinner === predictedWinner) {
+      predictionCheck.textContent = "予測一致";
+      predictionCheck.classList.add("is-hit");
+    } else {
+      predictionCheck.textContent = `不一致: 予測は${predictedWinner === "a" ? "左" : "右"}`;
+      predictionCheck.classList.add("is-miss");
+    }
   });
 }
 
-document.querySelector("#iterations").addEventListener("input", calculate);
-document.querySelector("#variance").addEventListener("input", calculate);
-document.querySelector("#loss-weight").addEventListener("input", calculate);
+function emptyFighter(name) {
+  return normalizeFighter({}, name);
+}
+
+function handleControlInput() {
+  calculate();
+  saveData();
+}
+
+function exportData() {
+  const payload = JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), controls: collectControls(), state }, null, 2);
+  const blob = new Blob([payload], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `savage-survival-${new Date().toISOString().slice(0, 10)}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(file) {
+  const reader = new FileReader();
+  reader.addEventListener("load", () => {
+    try {
+      const payload = JSON.parse(reader.result);
+      state = normalizeState(payload.state || payload);
+      restoreControls(payload.controls);
+      saveData();
+      render();
+    } catch {
+      alert("JSONを読み込めませんでした。");
+    }
+  });
+  reader.readAsText(file);
+}
+
+document.querySelector("#iterations").addEventListener("input", handleControlInput);
+document.querySelector("#variance").addEventListener("input", handleControlInput);
+document.querySelector("#loss-weight").addEventListener("input", handleControlInput);
 document.querySelector("#sample-data").addEventListener("click", () => {
-  state = structuredClone(defaultData);
+  state = normalizeState(defaultData);
+  saveData();
   render();
 });
 document.querySelector("#reset-data").addEventListener("click", () => {
-  const emptyFighter = (name) => ({
-    characterName: name,
-    odds: 2,
-    tier: 1,
-    soldiers: 0,
-    deadSoldiers: 0,
-    kills: 0,
-    soldierBuff: 0,
-    dinoBuff: 0,
-    dinoPressure: 0,
-    skill: 0,
-    synergy: 0,
-    formationPower: 0,
-    displayPowerBefore: 0,
-    displayPowerAfter: 0,
-    attackBuff: 0,
-    defenseBuff: 0,
-    hpBuff: 0,
-    damageBuff: 0,
-    beastPower: 0,
-  });
   state = Array.from({ length: 3 }, (_, index) => ({
+    actualWinner: "",
     a: emptyFighter(`左 ${index + 1}番手`),
     b: emptyFighter(`右 ${index + 1}番手`),
   }));
+  saveData();
   render();
 });
+document.querySelector("#export-data").addEventListener("click", exportData);
+document.querySelector("#import-data").addEventListener("click", () => document.querySelector("#import-file").click());
+document.querySelector("#import-file").addEventListener("change", (event) => {
+  const [file] = event.target.files;
+  if (file) importData(file);
+  event.target.value = "";
+});
 
+restoreControls(saved?.controls);
 render();
