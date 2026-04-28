@@ -22,6 +22,11 @@ Build a local 3v3 Savage Survival simulator that helps judge each 1v1 result fro
 - Recovery hardening adds:
   - `RECOVERY.md` with restart instructions for future Codex threads.
   - `scripts/checkpoint.ps1` for manual or interval Git checkpoints.
+- Simulation continuation adds:
+  - Local browser persistence via `localStorage` under `savage-survival-simulator:v2`.
+  - JSON export/import buttons for moving a filled sample between sessions.
+  - Per-match "actual winner" selection so model predictions can be compared against real battle results.
+  - Summary panel for actual score and prediction hit count.
 
 ## Current Hypothesis
 
@@ -44,6 +49,7 @@ One complete battle set is enough to start. More samples will improve model cali
 3. Adjust app inputs if screenshots include missing stat types.
 4. Calibrate the power drop and 1v1 probability model against the real battle result.
 5. Add persistence or import/export once the stat shape stabilizes.
+6. Use the actual-winner fields from multiple samples to tune `loss-weight` and the power formula.
 
 ## Recovery Workflow
 
@@ -54,5 +60,7 @@ One complete battle set is enough to start. More samples will improve model cali
 ## Verification Notes
 
 - `node --check app.js` passes after the WIP changes and the recovery patch.
+- `node --check app.js` passes after adding persistence, JSON import/export, and actual-result comparison.
+- Selector consistency check found no missing required IDs/classes after the continuation patch.
 - Playwright was not available in this environment.
 - Chrome/Edge headless screenshot commands exited successfully but did not emit screenshot files, so visual verification still needs a normal browser check.
