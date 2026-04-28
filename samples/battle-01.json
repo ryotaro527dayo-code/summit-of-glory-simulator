@@ -5,7 +5,8 @@
   "notes": [
     "First side detail is A1 Ratnik. Unit type labels are inferred from icons and may need correction if the game uses different names.",
     "The visible detail table totals match the aggregate report: soldiers 120499, kills 25459, deaths 120499.",
-    "B1 detail rows were added from follow-up screenshots. B1 row totals match the aggregate report: soldiers 175700, kills 120499, deaths 25459, survived 150241."
+    "B1 detail rows were added from follow-up screenshots. B1 row totals match the aggregate report: soldiers 175700, kills 120499, deaths 25459, survived 150241.",
+    "A1 and B1 dinosaur stats/skills were added from ScreenRecording_04-28-2026 18-35-57_1.MP4. Some long skill descriptions are partial where the video frame cut off the bottom text."
   ],
   "matches": [
     {
@@ -20,6 +21,56 @@
         "wounded": 0,
         "survived": 0,
         "displayPowerDelta": -569555,
+        "dinosaurs": [
+          {
+            "position": "top",
+            "name": "ヤングレックス",
+            "level": 56,
+            "stars": 4,
+            "combatStats": {
+              "warriorLimit": 27200,
+              "beastAttackPercent": 116.25,
+              "beastDefensePercent": 116.25
+            },
+            "skills": [
+              { "name": "疾風の進軍", "level": 4, "effect": "狩猟行動隊速度40%UP" },
+              { "name": "騎戦の共鳴", "level": 3, "effect": "全騎兵の攻撃力30%UP" },
+              { "name": "疾風の採金", "level": 3, "effect": "大陸マップ内の黄金採集速度15%UP" }
+            ]
+          },
+          {
+            "position": "bottom-left",
+            "name": "黄棘レックス",
+            "level": 45,
+            "stars": 3,
+            "combatStats": {
+              "warriorLimit": 21000,
+              "rangedAttackPercent": 93,
+              "rangedDefensePercent": 93
+            },
+            "skills": [
+              { "name": "超速の伐採", "level": 2, "effect": "大陸マップ内の木材採集速度10%UP" },
+              { "name": "巨獣の震怒", "level": 1, "effect": "全巨獣の攻撃力10%UP" },
+              { "name": "豊穣の採集", "level": 1, "effect": "大陸マップ内の食料採集速度5%UP" }
+            ]
+          },
+          {
+            "position": "bottom-right",
+            "name": "暴王レックス",
+            "level": 41,
+            "stars": 2,
+            "combatStats": {
+              "warriorLimit": 16200,
+              "cavalryAttackPercent": 100,
+              "cavalryDefensePercent": 100
+            },
+            "skills": [
+              { "name": "騎戦の共鳴", "level": 1, "effect": "全騎兵の攻撃力10%UP" },
+              { "name": "不滅の鉄騎", "level": 1, "effect": "全騎兵のHP2.5%UP" },
+              { "name": "死騎の復讐", "level": 1, "effect": "敵の攻撃で騎兵が致命傷を受けた時、攻撃してきた兵種に瀕死の騎兵が反撃で35%の攻撃ダメージを与える。CD: 7ターン。説明文は一部フレーム外。" }
+            ]
+          }
+        ],
         "unitBreakdown": [
           { "tier": 8, "type": "infantry", "soldiers": 105, "kills": 75, "deaths": 105, "wounded": 0, "survived": 0 },
           { "tier": 8, "type": "beast", "soldiers": 3590, "kills": 1779, "deaths": 3590, "wounded": 0, "survived": 0 },
@@ -70,6 +121,56 @@
         "wounded": 0,
         "survived": 150241,
         "displayPowerDelta": -97680,
+        "dinosaurs": [
+          {
+            "position": "top",
+            "name": "怪力コング",
+            "level": 80,
+            "stars": 5,
+            "combatStats": {
+              "warriorLimit": 36000,
+              "bruteAttackPercent": 368.15,
+              "bruteDefensePercent": 368.15
+            },
+            "skills": [
+              { "name": "狂蛮の怒潮", "level": 5, "effect": "全蛮兵の攻撃力50%UP" },
+              { "name": "狂蛮の体躯", "level": 2, "effect": "全蛮兵のHP5%UP" },
+              { "name": "蛮族の反撃", "level": 2, "effect": "蛮兵以外の味方兵種が攻撃を受けた時、攻撃してきた兵種に蛮兵が12%の攻撃ダメージを与える。CD: 3ターン。" }
+            ]
+          },
+          {
+            "position": "bottom-left",
+            "name": "暗黒レックス",
+            "level": 60,
+            "stars": 3,
+            "combatStats": {
+              "warriorLimit": 24000,
+              "bruteAttackPercent": 159.85,
+              "bruteDefensePercent": 159.85
+            },
+            "skills": [
+              { "name": "狂野の息吹", "level": 1, "effect": "全蛮兵の与ダメージ2.5%UP" },
+              { "name": "狂蛮の体躯", "level": 1, "effect": "全蛮兵のHP2.5%UP" },
+              { "name": "蛮族の反撃", "level": 1, "effect": "蛮兵以外の味方兵種が攻撃を受けた時、攻撃してきた兵種に蛮兵が6%の攻撃ダメージを与える。CD: 3ターン。" }
+            ]
+          },
+          {
+            "position": "bottom-right",
+            "name": "暴王レックス",
+            "level": 55,
+            "stars": 2,
+            "combatStats": {
+              "warriorLimit": 19000,
+              "cavalryAttackPercent": 114,
+              "cavalryDefensePercent": 114
+            },
+            "skills": [
+              { "name": "騎戦の共鳴", "level": 1, "effect": "全騎兵の攻撃力10%UP" },
+              { "name": "不滅の鉄騎", "level": 1, "effect": "全騎兵のHP2.5%UP" },
+              { "name": "死騎の復讐", "level": 1, "effect": "始時の自軍の騎兵比率が60%を超えていた場合は発動不可。説明文は一部フレーム外。" }
+            ]
+          }
+        ],
         "unitBreakdown": [
           { "tier": 10, "type": "beast", "soldiers": 25, "kills": 1377, "deaths": 0, "wounded": 0, "survived": 25 },
           { "tier": 10, "type": "ranged", "soldiers": 25, "kills": 259, "deaths": 0, "wounded": 0, "survived": 25 },

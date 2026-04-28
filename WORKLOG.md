@@ -43,6 +43,11 @@ Build a local 3v3 Savage Survival simulator that helps judge each 1v1 result fro
   - B1 detail rows total soldiers 175,700; kills 120,499; deaths 25,459; wounded 0; survived 150,241, matching the aggregate report.
   - Inferred unit-type totals: infantry 23,650 soldiers / 41,574 kills; cavalry 22,684 / 23,435; ranged 23,924 / 6,165; beast 105,442 / 49,325.
   - B1 unit type labels are icon-based inferences and should be corrected if the game labels differ.
+- Battle sample 1 dinosaur data from video:
+  - Added A1 dinosaurs from `ScreenRecording_04-28-2026 18-35-57_1.MP4`: ヤングレックス Lv56 4-star, 黄棘レックス Lv45 3-star, 暴王レックス Lv41 2-star.
+  - Added B1 dinosaurs from the same video: 怪力コング Lv80 5-star, 暗黒レックス Lv60 3-star, 暴王レックス Lv55 2-star.
+  - Dinosaur combat stat bonuses and visible skill names/levels/effects are stored in `samples/battle-01.json`.
+  - Some long skill descriptions are partial where the video frame cut off the bottom text.
 
 ## Current Hypothesis
 
