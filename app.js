@@ -5,9 +5,9 @@ const matchesEl = document.querySelector("#matches");
 
 const defaultData = [
   {
-    actualWinner: "",
-    a: { characterName: "A1 Ratnik", odds: 1.85, tier: 8, soldiers: 120499, deadSoldiers: 18000, kills: 0, soldierBuff: 0, dinoBuff: 0, dinoPressure: 0, skill: 0, synergy: 0, formationPower: 10660544, displayPowerBefore: 10660544, displayPowerAfter: 0, attackBuff: 119.25, defenseBuff: 111.25, hpBuff: 3.38, damageBuff: 2.75, beastPower: 0 },
-    b: { characterName: "B1 敵 1番手", odds: 2.05, tier: 8, soldiers: 110000, deadSoldiers: 36000, kills: 0, soldierBuff: 0, dinoBuff: 0, dinoPressure: 0, skill: 0, synergy: 0, formationPower: 0, displayPowerBefore: 0, displayPowerAfter: 0, attackBuff: 0, defenseBuff: 0, hpBuff: 0, damageBuff: 0, beastPower: 0 },
+    actualWinner: "b",
+    a: { characterName: "A1 Ratnik", odds: 1.85, tier: 8, soldiers: 120499, deadSoldiers: 120499, kills: 25459, soldierBuff: 0, dinoBuff: 0, dinoPressure: 0, skill: 0, synergy: 0, formationPower: 0, displayPowerBefore: 0, displayPowerAfter: 0, displayPowerDelta: -569555, attackBuff: 108.81, defenseBuff: 96.31, hpBuff: 3.38, damageBuff: 2.75, beastPower: 0 },
+    b: { characterName: "B1 준준", odds: 2.05, tier: 8, soldiers: 175700, deadSoldiers: 25459, kills: 120499, soldierBuff: 0, dinoBuff: 0, dinoPressure: 0, skill: 0, synergy: 0, formationPower: 0, displayPowerBefore: 0, displayPowerAfter: 0, displayPowerDelta: -97680, attackBuff: 197.25, defenseBuff: 190.13, hpBuff: 11.5, damageBuff: 11.63, beastPower: 0 },
   },
   {
     actualWinner: "",
@@ -40,6 +40,7 @@ function normalizeFighter(fighter, fallbackName) {
     formationPower: 0,
     displayPowerBefore: 0,
     displayPowerAfter: 0,
+    displayPowerDelta: 0,
     attackBuff: 0,
     defenseBuff: 0,
     hpBuff: 0,
@@ -113,6 +114,7 @@ function createFighter(data) {
     formationPower: ".formation-power",
     displayPowerBefore: ".display-power-before",
     displayPowerAfter: ".display-power-after",
+    displayPowerDelta: ".display-power-delta",
     attackBuff: ".attack-buff",
     defenseBuff: ".defense-buff",
     hpBuff: ".hp-buff",
@@ -191,11 +193,13 @@ function powerBreakdown(fighter) {
   const estimatedCurrent = powerScore(fighter, aliveSoldiers);
   const displayBefore = Math.max(0, fighter.displayPowerBefore || 0);
   const displayAfter = Math.max(0, fighter.displayPowerAfter || 0);
+  const displayDelta = Number(fighter.displayPowerDelta || 0);
+  const hasDisplayedRange = displayBefore > 0 || displayAfter > 0;
   const before = displayBefore || estimatedBefore;
-  const current = displayAfter || estimatedCurrent;
+  const current = hasDisplayedRange ? displayAfter || estimatedCurrent : Math.max(1, estimatedBefore + displayDelta);
   const drop = Math.max(0, before - current);
   const dropRate = before > 0 ? drop / before : 0;
-  return { before, current, drop, dropRate, aliveSoldiers, deadSoldiers, estimatedBefore, estimatedCurrent };
+  return { before, current, drop, dropRate, aliveSoldiers, deadSoldiers, estimatedBefore, estimatedCurrent, displayDelta };
 }
 
 function randomNormal() {
