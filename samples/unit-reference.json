@@ -319,6 +319,135 @@
         { "name": "資源争奪", "effect": "資源スポットでの戦闘時に攻撃バフが発動" }
       ],
       "confidence": "verified"
+    },
+    {
+      "family": "cavalry",
+      "tier": 5,
+      "name": "騎射兵 V",
+      "stats": {
+        "power": 3.5,
+        "attack": 41,
+        "defense": 22,
+        "hp": 9,
+        "speed": 13,
+        "load": 64,
+        "range": 4,
+        "foodCost": 1.04
+      },
+      "skills": [
+        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
+        { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
+        { "name": "資源争奪", "effect": "資源スポットでの戦闘時に攻撃バフが発動" },
+        { "name": "乱れ矢", "effect": "突進時に一定の確率で1列目の敵を同時に攻撃" }
+      ],
+      "confidence": "partial"
+    },
+    {
+      "family": "cavalry",
+      "tier": 6,
+      "name": "突撃騎兵 VI",
+      "stats": {
+        "power": 4.6,
+        "attack": 44,
+        "defense": 32,
+        "hp": 11,
+        "speed": 14,
+        "load": 64,
+        "range": 1,
+        "foodCost": 1.25
+      },
+      "skills": [
+        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
+        { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
+        { "name": "回避", "effect": "一定の確率でダメージを回避" }
+      ],
+      "confidence": "verified"
+    },
+    {
+      "family": "cavalry",
+      "tier": 7,
+      "name": "騎射兵 VII",
+      "stats": {
+        "power": 5.9,
+        "attack": 63,
+        "defense": 34,
+        "hp": 13,
+        "speed": 13,
+        "load": 72,
+        "range": 4,
+        "foodCost": 1.46
+      },
+      "skills": [
+        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
+        { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
+        { "name": "資源争奪", "effect": "資源スポットでの戦闘時に攻撃バフが発動" },
+        { "name": "乱れ矢", "effect": "突進時に一定の確率で1列目の敵を同時に攻撃" }
+      ],
+      "confidence": "partial"
+    },
+    {
+      "family": "cavalry",
+      "tier": 8,
+      "name": "突撃騎兵 VIII",
+      "stats": {
+        "power": 7.4,
+        "attack": 64,
+        "defense": 47,
+        "hp": 15,
+        "speed": 14,
+        "load": 72,
+        "range": 1,
+        "foodCost": 1.67
+      },
+      "skills": [
+        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
+        { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
+        { "name": "回避", "effect": "一定の確率でダメージを回避" }
+      ],
+      "confidence": "verified"
+    },
+    {
+      "family": "cavalry",
+      "tier": 9,
+      "name": "騎射兵 IX",
+      "stats": {
+        "power": 9.1,
+        "attack": 91,
+        "defense": 49,
+        "hp": 18,
+        "speed": 13,
+        "load": 80,
+        "range": 4,
+        "foodCost": 1.88
+      },
+      "skills": [
+        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
+        { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
+        { "name": "資源争奪", "effect": "資源スポットでの戦闘時に攻撃バフが発動" },
+        { "name": "乱れ矢", "effect": "突進時に一定の確率で1列目の敵を同時に攻撃" }
+      ],
+      "confidence": "partial"
+    },
+    {
+      "family": "cavalry",
+      "tier": 10,
+      "name": "突撃騎兵 X",
+      "stats": {
+        "power": 11,
+        "attack": 90,
+        "defense": 65,
+        "hp": 21,
+        "speed": 14,
+        "load": 80,
+        "range": 1,
+        "foodCost": 2.08
+      },
+      "skills": [
+        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
+        { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
+        { "name": "回避", "effect": "一定の確率でダメージを回避" }
+      ],
+      "confidence": "verified"
     }
   ]
 }
