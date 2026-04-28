@@ -44,6 +44,9 @@
         </label>
         <button id="sample-data" type="button">サンプル入力</button>
         <button id="reset-data" type="button">リセット</button>
+        <button id="export-data" type="button">書き出し</button>
+        <button id="import-data" type="button">読み込み</button>
+        <input id="import-file" class="visually-hidden" type="file" accept="application/json,.json" />
       </section>
 
       <section class="outcome-grid">
@@ -63,6 +66,11 @@
           <span>決着パターン</span>
           <strong id="series-pattern">--</strong>
           <p id="confidence">入力待ち</p>
+        </article>
+        <article class="outcome-panel compact">
+          <span>実戦照合</span>
+          <strong id="actual-result">未入力</strong>
+          <p id="model-accuracy">実際の勝者を選択</p>
         </article>
       </section>
 
@@ -90,6 +98,17 @@
             <strong class="match-winrate"></strong>
           </div>
         </header>
+        <div class="actual-row">
+          <label>
+            実際の勝者
+            <select class="actual-winner">
+              <option value="">未入力</option>
+              <option value="a">左</option>
+              <option value="b">右</option>
+            </select>
+          </label>
+          <strong class="prediction-check">照合待ち</strong>
+        </div>
         <div class="duel-grid">
           <section class="fighter fighter-a"></section>
           <section class="fighter fighter-b"></section>
