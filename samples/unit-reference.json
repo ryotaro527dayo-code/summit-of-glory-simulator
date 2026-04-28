@@ -529,6 +529,130 @@
         { "name": "貫通", "effect": "未抽出" }
       ],
       "confidence": "partial"
+    },
+    {
+      "family": "ranged",
+      "tier": 5,
+      "name": "弓矢兵 V",
+      "stats": {
+        "power": 3.5,
+        "attack": 25,
+        "defense": 19,
+        "hp": 6,
+        "speed": 8,
+        "load": 80,
+        "range": 5,
+        "foodCost": 1.04
+      },
+      "skills": [
+        { "name": "連射", "effect": "攻撃速度2倍" },
+        { "name": "穿孔", "effect": "蛮兵以外の兵種に対して攻撃バフ発動" },
+        { "name": "会心", "effect": "一定の確率で追加ダメージを与える" }
+      ],
+      "confidence": "verified"
+    },
+    {
+      "family": "ranged",
+      "tier": 6,
+      "name": "弓矢兵 VI",
+      "stats": {
+        "power": 4.6,
+        "attack": 32,
+        "defense": 24,
+        "hp": 8,
+        "speed": 8,
+        "load": 80,
+        "range": 5,
+        "foodCost": 1.25
+      },
+      "skills": [
+        { "name": "連射", "effect": "攻撃速度2倍" },
+        { "name": "穿孔", "effect": "蛮兵以外の兵種に対して攻撃バフ発動" },
+        { "name": "会心", "effect": "一定の確率で追加ダメージを与える" }
+      ],
+      "confidence": "verified"
+    },
+    {
+      "family": "ranged",
+      "tier": 7,
+      "name": "投槍兵 VII",
+      "stats": {
+        "power": 5.9,
+        "attack": 68,
+        "defense": 34,
+        "hp": 10,
+        "speed": 8,
+        "load": 80,
+        "range": 8,
+        "foodCost": 1.46
+      },
+      "skills": [
+        { "name": "強化", "effect": "攻撃力が大幅UP" },
+        { "name": "射術", "effect": "射程が中程度UP" },
+        { "name": "防御", "effect": "集落防衛時に攻撃バフが発動" },
+        { "name": "貫通", "effect": "未抽出" }
+      ],
+      "confidence": "partial"
+    },
+    {
+      "family": "ranged",
+      "tier": 8,
+      "name": "弓矢兵 VIII",
+      "stats": {
+        "power": 7.4,
+        "attack": 47,
+        "defense": 35,
+        "hp": 11,
+        "speed": 8,
+        "load": 88,
+        "range": 5,
+        "foodCost": 1.67
+      },
+      "skills": [
+        { "name": "連射", "effect": "攻撃速度2倍" },
+        { "name": "穿孔", "effect": "蛮兵以外の兵種に対して攻撃バフ発動" },
+        { "name": "会心", "effect": "一定の確率で追加ダメージを与える" }
+      ],
+      "confidence": "partial"
+    },
+    {
+      "family": "ranged",
+      "tier": 9,
+      "name": "投槍兵 IX",
+      "stats": {
+        "power": 9.1,
+        "attack": 98,
+        "defense": 49,
+        "hp": 13
+      },
+      "skills": [
+        { "name": "強化", "effect": "攻撃力が大幅UP" },
+        { "name": "射術", "effect": "射程が中程度UP" },
+        { "name": "防御", "effect": "集落防衛時に攻撃バフが発動" },
+        { "name": "貫通", "effect": "未抽出" }
+      ],
+      "confidence": "partial"
+    },
+    {
+      "family": "ranged",
+      "tier": 10,
+      "name": "弓矢兵 X",
+      "stats": {
+        "power": 11,
+        "attack": 65,
+        "defense": 49,
+        "hp": 15,
+        "speed": 8,
+        "load": 96,
+        "range": 5,
+        "foodCost": 2.08
+      },
+      "skills": [
+        { "name": "連射", "effect": "攻撃速度2倍" },
+        { "name": "穿孔", "effect": "蛮兵以外の兵種に対して攻撃バフ発動" },
+        { "name": "会心", "effect": "一定の確率で追加ダメージを与える" }
+      ],
+      "confidence": "partial"
     }
   ]
 }
