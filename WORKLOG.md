@@ -38,6 +38,11 @@ Build a local 3v3 Savage Survival simulator that helps judge each 1v1 result fro
   - A1 detail rows total soldiers 120,499; kills 25,459; deaths 120,499, matching the aggregate report.
   - Inferred unit-type totals: infantry 26,112 soldiers / 537 kills; beast 47,042 / 14,881; ranged 31,051 / 4,917; cavalry 16,294 / 5,124.
   - Unit type labels are icon-based inferences and should be corrected if the game labels differ.
+- Battle sample 1 B1 detail from screenshots:
+  - Added B1 detail rows to `samples/battle-01.json`.
+  - B1 detail rows total soldiers 175,700; kills 120,499; deaths 25,459; wounded 0; survived 150,241, matching the aggregate report.
+  - Inferred unit-type totals: infantry 23,650 soldiers / 41,574 kills; cavalry 22,684 / 23,435; ranged 23,924 / 6,165; beast 105,442 / 49,325.
+  - B1 unit type labels are icon-based inferences and should be corrected if the game labels differ.
 
 ## Current Hypothesis
 
