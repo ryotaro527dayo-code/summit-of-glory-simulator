@@ -239,6 +239,86 @@
         { "name": "強壮", "effect": "HPが大幅UP" }
       ],
       "confidence": "verified"
+    },
+    {
+      "family": "cavalry",
+      "tier": 1,
+      "name": "突撃騎兵 I",
+      "stats": {
+        "power": 1,
+        "attack": 11,
+        "defense": 8,
+        "hp": 4
+      },
+      "skills": [
+        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
+        { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
+        { "name": "回避", "effect": "一定の確率でダメージを回避" },
+        { "name": "熱狂", "effect": "突進後の次のターンに攻撃力UP" }
+      ],
+      "confidence": "partial"
+    },
+    {
+      "family": "cavalry",
+      "tier": 2,
+      "name": "突撃騎兵 II",
+      "stats": {
+        "power": 1.4,
+        "attack": 15,
+        "defense": 11,
+        "hp": 4,
+        "speed": 14,
+        "load": 48,
+        "range": 1,
+        "foodCost": 0.42
+      },
+      "skills": [
+        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
+        { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
+        { "name": "回避", "effect": "一定の確率でダメージを回避" }
+      ],
+      "confidence": "verified"
+    },
+    {
+      "family": "cavalry",
+      "tier": 3,
+      "name": "突撃騎兵 III",
+      "stats": {
+        "power": 1.9,
+        "attack": 20,
+        "defense": 15,
+        "hp": 6,
+        "speed": 14,
+        "load": 56,
+        "range": 1,
+        "foodCost": 0.63
+      },
+      "skills": [
+        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
+        { "name": "敏捷", "effect": "行動隊速度が大幅UP" }
+      ],
+      "confidence": "verified"
+    },
+    {
+      "family": "cavalry",
+      "tier": 4,
+      "name": "騎射兵 IV",
+      "stats": {
+        "power": 2.6,
+        "attack": 32,
+        "defense": 17,
+        "hp": 7,
+        "speed": 13,
+        "load": 56,
+        "range": 4,
+        "foodCost": 0.83
+      },
+      "skills": [
+        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
+        { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
+        { "name": "資源争奪", "effect": "資源スポットでの戦闘時に攻撃バフが発動" }
+      ],
+      "confidence": "verified"
     }
   ]
 }
