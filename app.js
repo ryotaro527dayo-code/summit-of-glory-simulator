@@ -41,6 +41,7 @@ function normalizeFighter(fighter, fallbackName) {
     displayPowerBefore: 0,
     displayPowerAfter: 0,
     displayPowerDelta: 0,
+    unitBreakdown: [],
     attackBuff: 0,
     defenseBuff: 0,
     hpBuff: 0,

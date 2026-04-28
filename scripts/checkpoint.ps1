@@ -18,7 +18,7 @@ function Invoke-Checkpoint {
     return
   }
 
-  git -c safe.directory=$SafeRepo add app.js index.html styles.css WORKLOG.md RECOVERY.md scripts/checkpoint.ps1
+  git -c safe.directory=$SafeRepo add app.js index.html styles.css WORKLOG.md RECOVERY.md scripts/checkpoint.ps1 samples
 
   $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
   if ([string]::IsNullOrWhiteSpace($Reason)) {

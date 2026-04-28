@@ -33,6 +33,11 @@ Build a local 3v3 Savage Survival simulator that helps judge each 1v1 result fro
   - B1 total soldiers 175,700; kills 120,499; deaths 25,459; wounded 0; survived 150,241; displayed power movement -97,680.
   - Added `displayPowerDelta` / "表示パワー変動" so report screens with only power movement can be entered directly.
   - Current buff averages use the visible warrior status rows as a rough aggregate until per-soldier detail screenshots arrive.
+- Battle sample 1 A1 detail from screenshots:
+  - Saved structured data in `samples/battle-01.json`.
+  - A1 detail rows total soldiers 120,499; kills 25,459; deaths 120,499, matching the aggregate report.
+  - Inferred unit-type totals: infantry 26,112 soldiers / 537 kills; beast 47,042 / 14,881; ranged 31,051 / 4,917; cavalry 16,294 / 5,124.
+  - Unit type labels are icon-based inferences and should be corrected if the game labels differ.
 
 ## Current Hypothesis
 
