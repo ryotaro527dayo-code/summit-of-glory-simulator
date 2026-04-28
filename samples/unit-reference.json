@@ -42,18 +42,21 @@
       "tier": 1,
       "name": "集落守護者 I",
       "stats": {
+        "power": 1,
         "attack": 6,
         "defense": 14,
         "hp": 8,
-        "power": 1
+        "speed": 8,
+        "load": 64,
+        "range": 1,
+        "foodCost": 0.21
       },
       "skills": [
-        { "name": "ブロック", "effect": "未抽出" },
-        { "name": "筋肉強度", "effect": "未抽出" },
-        { "name": "強壮", "effect": "未抽出" },
-        { "name": "身代わり", "effect": "未抽出" }
+        { "name": "ブロック", "effect": "射兵からの被ダメージDOWN" },
+        { "name": "筋肉強度", "effect": "防御力が大幅UP" },
+        { "name": "強壮", "effect": "HPが大幅UP" }
       ],
-      "confidence": "partial"
+      "confidence": "verified"
     },
     {
       "family": "brute",
@@ -71,10 +74,171 @@
       },
       "skills": [
         { "name": "ブロック", "effect": "射兵からの被ダメージDOWN" },
-        { "name": "筋肉強度", "effect": "未抽出" },
-        { "name": "強壮", "effect": "未抽出" }
+        { "name": "筋肉強度", "effect": "防御力が大幅UP" },
+        { "name": "強壮", "effect": "HPが大幅UP" }
+      ],
+      "confidence": "verified"
+    },
+    {
+      "family": "brute",
+      "tier": 3,
+      "name": "集落戦士 III",
+      "stats": {
+        "power": 1.9,
+        "attack": 22,
+        "defense": 13,
+        "hp": 6,
+        "speed": 9,
+        "load": 72,
+        "range": 1,
+        "foodCost": 0.63
+      },
+      "skills": [
+        { "name": "投げ縄", "effect": "騎兵へのダメージUP" },
+        { "name": "野蛮", "effect": "蛮兵の与ダメージが大幅UP" },
+        { "name": "重撃", "effect": "一定の確率で3倍ダメージを与える" }
+      ],
+      "confidence": "verified"
+    },
+    {
+      "family": "brute",
+      "tier": 4,
+      "name": "集落守護者 IV",
+      "stats": {
+        "power": 2.6,
+        "attack": 15,
+        "defense": 35,
+        "hp": 15,
+        "speed": 8,
+        "load": 72,
+        "range": 1,
+        "foodCost": 0.83
+      },
+      "skills": [
+        { "name": "ブロック", "effect": "射兵からの被ダメージDOWN" },
+        { "name": "筋肉強度", "effect": "防御力が大幅UP" },
+        { "name": "強壮", "effect": "HPが大幅UP" }
+      ],
+      "confidence": "verified"
+    },
+    {
+      "family": "brute",
+      "tier": 5,
+      "name": "集落戦士 V",
+      "stats": {
+        "power": 3.5,
+        "attack": 38,
+        "defense": 22,
+        "hp": 9,
+        "speed": 9,
+        "load": 80,
+        "range": 1,
+        "foodCost": 1.04
+      },
+      "skills": [
+        { "name": "投げ縄", "effect": "騎兵へのダメージUP" },
+        { "name": "野蛮", "effect": "蛮兵の与ダメージが大幅UP" },
+        { "name": "重撃", "effect": "一定の確率で3倍ダメージを与える" }
+      ],
+      "confidence": "verified"
+    },
+    {
+      "family": "brute",
+      "tier": 6,
+      "name": "集落守護者 VI",
+      "stats": {
+        "power": 4.6,
+        "attack": 24,
+        "defense": 56,
+        "hp": 22
+      },
+      "skills": [
+        { "name": "ブロック", "effect": "射兵からの被ダメージDOWN" },
+        { "name": "筋肉強度", "effect": "防御力が大幅UP" },
+        { "name": "強壮", "effect": "HPが大幅UP" },
+        { "name": "身代わり", "effect": "一定の確率で敵騎兵の突進ダメージを防ぐ" }
       ],
       "confidence": "partial"
+    },
+    {
+      "family": "brute",
+      "tier": 7,
+      "name": "集落守護者 VII",
+      "stats": {
+        "attack": 29,
+        "defense": 68,
+        "hp": 26
+      },
+      "skills": [
+        { "name": "ブロック", "effect": "射兵からの被ダメージDOWN" },
+        { "name": "筋肉強度", "effect": "防御力が大幅UP" },
+        { "name": "強壮", "effect": "HPが大幅UP" },
+        { "name": "身代わり", "effect": "一定の確率で敵騎兵の突進ダメージを防ぐ" }
+      ],
+      "confidence": "partial"
+    },
+    {
+      "family": "brute",
+      "tier": 8,
+      "name": "集落戦士 VIII",
+      "stats": {
+        "power": 7.4,
+        "attack": 70,
+        "defense": 41,
+        "hp": 15,
+        "speed": 9,
+        "load": 88,
+        "range": 1,
+        "foodCost": 1.67
+      },
+      "skills": [
+        { "name": "投げ縄", "effect": "騎兵へのダメージUP" },
+        { "name": "野蛮", "effect": "蛮兵の与ダメージが大幅UP" },
+        { "name": "重撃", "effect": "一定の確率で3倍ダメージを与える" }
+      ],
+      "confidence": "verified"
+    },
+    {
+      "family": "brute",
+      "tier": 9,
+      "name": "集落戦士 IX",
+      "stats": {
+        "power": 9.1,
+        "attack": 84,
+        "defense": 49,
+        "hp": 18,
+        "speed": 9,
+        "load": 96,
+        "range": 1,
+        "foodCost": 1.88
+      },
+      "skills": [
+        { "name": "投げ縄", "effect": "騎兵へのダメージUP" },
+        { "name": "野蛮", "effect": "蛮兵の与ダメージが大幅UP" },
+        { "name": "重撃", "effect": "一定の確率で3倍ダメージを与える" }
+      ],
+      "confidence": "verified"
+    },
+    {
+      "family": "brute",
+      "tier": 10,
+      "name": "集落守護者 X",
+      "stats": {
+        "power": 11,
+        "attack": 49,
+        "defense": 114,
+        "hp": 42,
+        "speed": 8,
+        "load": 96,
+        "range": 1,
+        "foodCost": 2.08
+      },
+      "skills": [
+        { "name": "ブロック", "effect": "射兵からの被ダメージDOWN" },
+        { "name": "筋肉強度", "effect": "防御力が大幅UP" },
+        { "name": "強壮", "effect": "HPが大幅UP" }
+      ],
+      "confidence": "verified"
     }
   ]
 }
