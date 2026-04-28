@@ -53,6 +53,7 @@ Build a local 3v3 Savage Survival simulator that helps judge each 1v1 result fro
   - Created `samples/unit-reference.json` to store unit-family sources and extracted entries.
   - Source mapping inferred so far: `19-00-23` = 蛮兵, `19-01-49` = 騎兵, `19-02-54` = 弓兵/射兵, `19-03-53` = 巨獣.
   - Initial partial extraction added for 蛮兵 T1 and T2; continue frame-by-frame for the remaining tiers and families.
+  - Added 巨獣 T1-T10 reference entries from `19-03-53`. T1-T6 were verified from detail panels; T7-T10 were read from the unit screen, with speed/load/range/foodCost filled from the visible tier pattern and marked partial.
 
 ## Current Hypothesis
 

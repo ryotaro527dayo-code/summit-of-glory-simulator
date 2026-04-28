@@ -33,7 +33,7 @@
       "labelJa": "巨獣",
       "video": "C:\\Users\\ryota\\Downloads\\ScreenRecording_04-28-2026 19-03-53_1.MP4",
       "observedTitle": "Lv.22 巨獣訓練所",
-      "status": "pending"
+      "status": "in-progress"
     }
   ],
   "units": [
@@ -651,6 +651,219 @@
         { "name": "連射", "effect": "攻撃速度2倍" },
         { "name": "穿孔", "effect": "蛮兵以外の兵種に対して攻撃バフ発動" },
         { "name": "会心", "effect": "一定の確率で追加ダメージを与える" }
+      ],
+      "confidence": "partial"
+    },
+    {
+      "family": "beast",
+      "tier": 1,
+      "name": "長射程巨獣 I",
+      "stats": {
+        "power": 1,
+        "attack": 20,
+        "defense": 9,
+        "hp": 5,
+        "speed": 7,
+        "load": 104,
+        "range": 10,
+        "foodCost": 0.21
+      },
+      "skills": [
+        { "name": "暴怒", "effect": "攻撃速度が半減する代わりに攻撃力が大幅UP" },
+        { "name": "鷹眼", "effect": "射程が大幅UP" },
+        { "name": "進攻強化", "effect": "集落進攻時に攻撃バフが発動" }
+      ],
+      "confidence": "verified"
+    },
+    {
+      "family": "beast",
+      "tier": 2,
+      "name": "突撃巨獣 II",
+      "stats": {
+        "power": 1.4,
+        "attack": 9,
+        "defense": 14,
+        "hp": 8,
+        "speed": 5,
+        "load": 160,
+        "range": 1,
+        "foodCost": 0.42
+      },
+      "skills": [
+        { "name": "鋼の皮膚", "effect": "高い防御力とHPを誇る" },
+        { "name": "耐荷重", "effect": "行動隊速度が遅い代わりに耐荷重は最も高い" }
+      ],
+      "confidence": "verified"
+    },
+    {
+      "family": "beast",
+      "tier": 3,
+      "name": "長射程巨獣 III",
+      "stats": {
+        "power": 1.9,
+        "attack": 38,
+        "defense": 17,
+        "hp": 7,
+        "speed": 7,
+        "load": 112,
+        "range": 10,
+        "foodCost": 0.63
+      },
+      "skills": [
+        { "name": "暴怒", "effect": "攻撃速度が半減する代わりに攻撃力が大幅UP" },
+        { "name": "鷹眼", "effect": "射程が大幅UP" },
+        { "name": "進攻強化", "effect": "集落進攻時に攻撃バフが発動" }
+      ],
+      "confidence": "verified"
+    },
+    {
+      "family": "beast",
+      "tier": 4,
+      "name": "突撃巨獣 IV",
+      "stats": {
+        "power": 2.6,
+        "attack": 17,
+        "defense": 25,
+        "hp": 13,
+        "speed": 5,
+        "load": 168,
+        "range": 1,
+        "foodCost": 0.83
+      },
+      "skills": [
+        { "name": "鋼の皮膚", "effect": "高い防御力とHPを誇る" },
+        { "name": "耐荷重", "effect": "行動隊速度が遅い代わりに耐荷重は最も高い" },
+        { "name": "進攻防御", "effect": "集落進攻時に防御バフが発動" }
+      ],
+      "confidence": "verified"
+    },
+    {
+      "family": "beast",
+      "tier": 5,
+      "name": "長射程巨獣 V",
+      "stats": {
+        "power": 3.5,
+        "attack": 64,
+        "defense": 28,
+        "hp": 11,
+        "speed": 7,
+        "load": 120,
+        "range": 10,
+        "foodCost": 1.04
+      },
+      "skills": [
+        { "name": "暴怒", "effect": "攻撃速度が半減する代わりに攻撃力が大幅UP" },
+        { "name": "鷹眼", "effect": "射程が大幅UP" },
+        { "name": "進攻強化", "effect": "集落進攻時に攻撃バフが発動" }
+      ],
+      "confidence": "verified"
+    },
+    {
+      "family": "beast",
+      "tier": 6,
+      "name": "突撃巨獣 VI",
+      "stats": {
+        "power": 4.6,
+        "attack": 28,
+        "defense": 40,
+        "hp": 19,
+        "speed": 5,
+        "load": 176,
+        "range": 1,
+        "foodCost": 1.25
+      },
+      "skills": [
+        { "name": "鋼の皮膚", "effect": "高い防御力とHPを誇る" },
+        { "name": "耐荷重", "effect": "行動隊速度が遅い代わりに耐荷重は最も高い" },
+        { "name": "進攻防御", "effect": "集落進攻時に防御バフが発動" }
+      ],
+      "confidence": "verified"
+    },
+    {
+      "family": "beast",
+      "tier": 7,
+      "name": "長射程巨獣 VII",
+      "stats": {
+        "power": 5.9,
+        "attack": 98,
+        "defense": 44,
+        "hp": 16,
+        "speed": 7,
+        "load": 128,
+        "range": 10,
+        "foodCost": 1.46
+      },
+      "skills": [
+        { "name": "暴怒", "effect": "攻撃速度が半減する代わりに攻撃力が大幅UP" },
+        { "name": "鷹眼", "effect": "射程が大幅UP" },
+        { "name": "進攻強化", "effect": "集落進攻時に攻撃バフが発動" },
+        { "name": "隕石", "effect": "動画内ではスキル名のみ確認" }
+      ],
+      "confidence": "partial"
+    },
+    {
+      "family": "beast",
+      "tier": 8,
+      "name": "長射程巨獣 VIII",
+      "stats": {
+        "power": 7.4,
+        "attack": 118,
+        "defense": 53,
+        "hp": 19,
+        "speed": 7,
+        "load": 128,
+        "range": 10,
+        "foodCost": 1.67
+      },
+      "skills": [
+        { "name": "暴怒", "effect": "攻撃速度が半減する代わりに攻撃力が大幅UP" },
+        { "name": "鷹眼", "effect": "射程が大幅UP" },
+        { "name": "進攻強化", "effect": "集落進攻時に攻撃バフが発動" },
+        { "name": "隕石", "effect": "動画内ではスキル名のみ確認" }
+      ],
+      "confidence": "partial"
+    },
+    {
+      "family": "beast",
+      "tier": 9,
+      "name": "突撃巨獣 IX",
+      "stats": {
+        "power": 9.1,
+        "attack": 49,
+        "defense": 70,
+        "hp": 32,
+        "speed": 5,
+        "load": 192,
+        "range": 1,
+        "foodCost": 1.88
+      },
+      "skills": [
+        { "name": "鋼の皮膚", "effect": "高い防御力とHPを誇る" },
+        { "name": "耐荷重", "effect": "行動隊速度が遅い代わりに耐荷重は最も高い" },
+        { "name": "進攻防御", "effect": "集落進攻時に防御バフが発動" },
+        { "name": "不屈", "effect": "動画内ではスキル名のみ確認" }
+      ],
+      "confidence": "partial"
+    },
+    {
+      "family": "beast",
+      "tier": 10,
+      "name": "長射程巨獣 X",
+      "stats": {
+        "power": 11,
+        "attack": 164,
+        "defense": 73,
+        "hp": 26,
+        "speed": 7,
+        "load": 136,
+        "range": 10,
+        "foodCost": 2.08
+      },
+      "skills": [
+        { "name": "暴怒", "effect": "攻撃速度が半減する代わりに攻撃力が大幅UP" },
+        { "name": "鷹眼", "effect": "射程が大幅UP" },
+        { "name": "進攻強化", "effect": "集落進攻時に攻撃バフが発動" },
+        { "name": "隕石", "effect": "長射程巨獣の攻撃力UP" }
       ],
       "confidence": "partial"
     }
