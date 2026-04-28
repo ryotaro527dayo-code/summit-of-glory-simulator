@@ -5,14 +5,14 @@ This project is recoverable from Git commits in this folder.
 ## Current Reliable Point
 
 - Latest saved snapshot before adding this recovery helper: `a09246b Recover simulator state`
-- Main folder: `C:\Users\ryota\Documents\Codex\2026-04-28\new-chat-6`
+- Main folder: `C:\Users\ryota\Documents\Codex\2026-04-28\bu-ki-i-i-te`
 - Work log: `WORKLOG.md`
 
 ## If Codex Stops Responding Again
 
 1. Open a new Codex chat.
 2. Ask it to continue from:
-   `C:\Users\ryota\Documents\Codex\2026-04-28\new-chat-6`
+   `C:\Users\ryota\Documents\Codex\2026-04-28\bu-ki-i-i-te`
 3. Tell it to read:
    - `RECOVERY.md`
    - `WORKLOG.md`
