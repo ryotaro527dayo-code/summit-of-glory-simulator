@@ -27,6 +27,12 @@ Build a local 3v3 Savage Survival simulator that helps judge each 1v1 result fro
   - JSON export/import buttons for moving a filled sample between sessions.
   - Per-match "actual winner" selection so model predictions can be compared against real battle results.
   - Summary panel for actual score and prediction hit count.
+- Battle sample 1 aggregate from screenshots:
+  - A1 `Ratnik` lost to B1 `준준`.
+  - A1 total soldiers 120,499; kills 25,459; deaths 120,499; wounded 0; survived 0; displayed power movement -569,555.
+  - B1 total soldiers 175,700; kills 120,499; deaths 25,459; wounded 0; survived 150,241; displayed power movement -97,680.
+  - Added `displayPowerDelta` / "表示パワー変動" so report screens with only power movement can be entered directly.
+  - Current buff averages use the visible warrior status rows as a rough aggregate until per-soldier detail screenshots arrive.
 
 ## Current Hypothesis
 
@@ -50,6 +56,7 @@ One complete battle set is enough to start. More samples will improve model cali
 4. Calibrate the power drop and 1v1 probability model against the real battle result.
 5. Add persistence or import/export once the stat shape stabilizes.
 6. Use the actual-winner fields from multiple samples to tune `loss-weight` and the power formula.
+7. Extract the next detail screenshots into per-soldier-type kill/death distribution.
 
 ## Recovery Workflow
 
