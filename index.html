@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>サベージサバイバル 3v3勝敗シミュレーター</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="topbar" aria-labelledby="app-title">
+        <div>
+          <p class="eyebrow">Savage Survival Simulator</p>
+          <h1 id="app-title">3対3 勝敗予想</h1>
+        </div>
+        <div class="summary-strip" aria-live="polite">
+          <div>
+            <span>推奨</span>
+            <strong id="recommended-side">計算中</strong>
+          </div>
+          <div>
+            <span>勝率差</span>
+            <strong id="edge-rate">0.0%</strong>
+          </div>
+          <div>
+            <span>試行数</span>
+            <strong id="run-count">12,000</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="control-band">
+        <label>
+          シミュレーション試行数
+          <input id="iterations" type="range" min="2000" max="50000" step="1000" value="12000" />
+        </label>
+        <label>
+          乱数の強さ
+          <input id="variance" type="range" min="4" max="28" step="1" value="14" />
+        </label>
+        <label>
+          撃破数の重み
+          <input id="kill-weight" type="range" min="0.5" max="6" step="0.1" value="2.4" />
+        </label>
+        <button id="sample-data" type="button">サンプル入力</button>
+        <button id="reset-data" type="button">リセット</button>
+      </section>
+
+      <section class="outcome-grid">
+        <article class="outcome-panel team-a">
+          <span>左チーム</span>
+          <strong id="team-a-series">0.0%</strong>
+          <div class="meter"><i id="team-a-meter"></i></div>
+          <p id="team-a-ev">期待値: 0.00</p>
+        </article>
+        <article class="outcome-panel team-b">
+          <span>右チーム</span>
+          <strong id="team-b-series">0.0%</strong>
+          <div class="meter"><i id="team-b-meter"></i></div>
+          <p id="team-b-ev">期待値: 0.00</p>
+        </article>
+        <article class="outcome-panel compact">
+          <span>決着パターン</span>
+          <strong id="series-pattern">--</strong>
+          <p id="confidence">入力待ち</p>
+        </article>
+      </section>
+
+      <section class="match-list" id="matches" aria-label="3試合の入力"></section>
+
+      <section class="model-notes">
+        <h2>モデルの考え方</h2>
+        <p>
+          表示されている兵士数、ティア、バフ、恐竜補正、撃破数、キャラクタースキルから戦力値を作り、
+          乱数を加えて各1対1を多数回再現します。内部式が不明なゲーム向けなので、実際の結果を見ながら
+          乱数・撃破数の重みを調整してください。
+        </p>
+      </section>
+    </main>
+
+    <template id="match-template">
+      <article class="match-card">
+        <header>
+          <div>
+            <span class="match-label"></span>
+            <h2 class="match-title"></h2>
+          </div>
+          <div class="match-result">
+            <span>勝率</span>
+            <strong class="match-winrate"></strong>
+          </div>
+        </header>
+        <div class="duel-grid">
+          <section class="fighter fighter-a"></section>
+          <section class="fighter fighter-b"></section>
+        </div>
+      </article>
+    </template>
+
+    <template id="fighter-template">
+      <div class="fighter-head">
+        <label>
+          キャラクター名
+          <input class="character-name" type="text" />
+        </label>
+        <label>
+          投資倍率
+          <input class="odds" type="number" min="1" max="20" step="0.01" />
+        </label>
+      </div>
+      <div class="field-grid">
+        <label>
+          兵士ティア
+          <input class="tier" type="number" min="1" max="12" step="1" />
+        </label>
+        <label>
+          兵士数
+          <input class="soldiers" type="number" min="0" step="1" />
+        </label>
+        <label>
+          撃破兵士数
+          <input class="kills" type="number" min="0" step="1" />
+        </label>
+        <label>
+          兵士バフ %
+          <input class="soldier-buff" type="number" step="0.1" />
+        </label>
+        <label>
+          恐竜バフ %
+          <input class="dino-buff" type="number" step="0.1" />
+        </label>
+        <label>
+          恐竜妨害 %
+          <input class="dino-pressure" type="number" step="0.1" />
+        </label>
+        <label>
+          スキル補正 %
+          <input class="skill" type="number" step="0.1" />
+        </label>
+        <label>
+          相性補正 %
+          <input class="synergy" type="number" step="0.1" />
+        </label>
+        <label>
+          キャラ総戦力
+          <input class="formation-power" type="number" min="0" step="1" />
+        </label>
+        <label>
+          攻撃平均 %
+          <input class="attack-buff" type="number" step="0.1" />
+        </label>
+        <label>
+          防御平均 %
+          <input class="defense-buff" type="number" step="0.1" />
+        </label>
+        <label>
+          HP平均 %
+          <input class="hp-buff" type="number" step="0.1" />
+        </label>
+        <label>
+          ダメージ平均 %
+          <input class="damage-buff" type="number" step="0.1" />
+        </label>
+        <label>
+          恐竜戦力
+          <input class="beast-power" type="number" min="0" step="1" />
+        </label>
+      </div>
+      <div class="power-row">
+        <span>推定戦力</span>
+        <strong class="power-score">0</strong>
+      </div>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
