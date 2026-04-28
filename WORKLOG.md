@@ -1,0 +1,44 @@
+# Worklog
+
+## Goal
+
+Build a local 3v3 Savage Survival simulator that helps judge each 1v1 result from party composition, buffs, dinosaur buffs, skill details, actual dead soldiers, and displayed power changes.
+
+## Current State
+
+- Static app: `index.html`, `styles.css`, `app.js`.
+- Git repository initialized in this folder.
+- Initial snapshot commit: `91cd585 Initial simulator snapshot`.
+- Current WIP adds:
+  - `deadSoldiers` / "実死亡兵士数" input for each fighter.
+  - Power metrics per fighter: battle-before power, current power, and power drop rate.
+  - 1v1 win probability that penalizes larger power drop rates via `loss-weight`.
+  - Unused `fields` array removed.
+
+## Current Hypothesis
+
+The user suspects that actual battle outcome is related to displayed power movement, and the side with the larger power drop tends to lose. The simulator should prioritize comparing each 1v1's actual deaths and power change, then calibrate against screenshots.
+
+## Needed Screenshots
+
+Use stable names if files are saved locally:
+
+- `battle-01-before.png`: both teams' party composition and pre-battle stats.
+- `battle-01-buffs.png`: buff status, dinosaur buff counts, and skill details if separate.
+- `battle-01-after.png`: battle result screen with actual dead soldiers, killed soldiers, displayed power after battle, and winner.
+
+One complete battle set is enough to start. More samples will improve model calibration.
+
+## Next Steps
+
+1. Receive and inspect screenshots.
+2. Extract the fields visible in the screenshots.
+3. Adjust app inputs if screenshots include missing stat types.
+4. Calibrate the power drop and 1v1 probability model against the real battle result.
+5. Add persistence or import/export once the stat shape stabilizes.
+
+## Verification Notes
+
+- `node --check app.js` passes after the WIP changes.
+- Playwright was not available in this environment.
+- Chrome/Edge headless screenshot commands exited successfully but did not emit screenshot files, so visual verification still needs a normal browser check.

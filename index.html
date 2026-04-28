@@ -39,8 +39,8 @@
           <input id="variance" type="range" min="4" max="28" step="1" value="14" />
         </label>
         <label>
-          撃破数の重み
-          <input id="kill-weight" type="range" min="0.5" max="6" step="0.1" value="2.4" />
+          パワー変動の重み
+          <input id="loss-weight" type="range" min="0" max="4" step="0.1" value="1.6" />
         </label>
         <button id="sample-data" type="button">サンプル入力</button>
         <button id="reset-data" type="button">リセット</button>
@@ -71,9 +71,9 @@
       <section class="model-notes">
         <h2>モデルの考え方</h2>
         <p>
-          表示されている兵士数、ティア、バフ、恐竜補正、撃破数、キャラクタースキルから戦力値を作り、
-          乱数を加えて各1対1を多数回再現します。内部式が不明なゲーム向けなので、実際の結果を見ながら
-          乱数・撃破数の重みを調整してください。
+          兵士数、実死亡兵士数、ティア、バフ、恐竜補正、撃破数、キャラクタースキルから戦闘前パワーと現在パワーを作ります。
+          実死亡兵士数によるパワー低下率が大きいほど不利になるように各1対1の勝率を計算し、3戦全体の勝敗も再現します。
+          実戦結果を見ながら、パワー変動の重みを調整してください。
         </p>
       </section>
     </main>
@@ -116,6 +116,10 @@
         <label>
           兵士数
           <input class="soldiers" type="number" min="0" step="1" />
+        </label>
+        <label>
+          実死亡兵士数
+          <input class="dead-soldiers" type="number" min="0" step="1" />
         </label>
         <label>
           撃破兵士数
@@ -166,9 +170,19 @@
           <input class="beast-power" type="number" min="0" step="1" />
         </label>
       </div>
-      <div class="power-row">
-        <span>推定戦力</span>
-        <strong class="power-score">0</strong>
+      <div class="power-metrics">
+        <div>
+          <span>戦闘前パワー</span>
+          <strong class="power-before">0</strong>
+        </div>
+        <div>
+          <span>現在パワー</span>
+          <strong class="power-score">0</strong>
+        </div>
+        <div>
+          <span>変動</span>
+          <strong class="power-drop">0.0%</strong>
+        </div>
       </div>
     </template>
 

@@ -107,7 +107,7 @@ h1 {
 .outcome-panel span,
 .match-result span,
 label,
-.power-row span {
+.power-metrics span {
   display: block;
   color: var(--muted);
   font-size: 12px;
@@ -273,18 +273,32 @@ input[type="range"] {
   gap: 12px;
 }
 
-.power-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
+.power-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
   margin-top: 14px;
   padding-top: 12px;
   border-top: 1px solid var(--line);
+  background: var(--line);
 }
 
-.power-row strong {
-  font-size: 24px;
+.power-metrics div {
+  min-width: 0;
+  padding: 10px;
+  background: var(--panel);
+}
+
+.power-metrics strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 18px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.power-drop {
+  color: var(--red);
 }
 
 .model-notes {
@@ -337,7 +351,8 @@ input[type="range"] {
 
   .summary-strip,
   .fighter-head,
-  .field-grid {
+  .field-grid,
+  .power-metrics {
     grid-template-columns: 1fr;
   }
 
