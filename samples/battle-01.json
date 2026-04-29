@@ -7,7 +7,8 @@
     "The visible detail table totals match the aggregate report: soldiers 120499, kills 25459, deaths 120499.",
     "B1 detail rows were added from follow-up screenshots. B1 row totals match the aggregate report: soldiers 175700, kills 120499, deaths 25459, survived 150241.",
     "A1 and B1 dinosaur stats/skills were added from ScreenRecording_04-28-2026 18-35-57_1.MP4. Long skill descriptions were checked against the scrolled video frames.",
-    "For this battle, the listed inactive skill effects should be treated as not triggered, even when the unit has the skill."
+    "For this battle, the listed inactive skill effects should be treated as not triggered, even when the unit has the skill.",
+    "Warrior status buffs were added from the battle report screenshot. The bottom enemy-warrior rows are only partially visible, so only the fully visible own-unit rows are structured."
   ],
   "inactiveSkillEffects": [
     { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃", "reason": "今回の戦闘条件では発動しない" },
@@ -28,6 +29,12 @@
         "wounded": 0,
         "survived": 0,
         "displayPowerDelta": -569555,
+        "warriorStatusBuffs": {
+          "brute": { "attackPercent": 51, "defensePercent": 34, "hpPercent": 3, "damagePercent": 3 },
+          "cavalry": { "attackPercent": 183, "defensePercent": 134, "hpPercent": 5.5, "damagePercent": 3 },
+          "ranged": { "attackPercent": 136, "defensePercent": 127, "hpPercent": 2.5, "damagePercent": 2.5 },
+          "beast": { "attackPercent": 165.25, "defensePercent": 150.25, "hpPercent": 2.5, "damagePercent": 2.5 }
+        },
         "dinosaurs": [
           {
             "position": "top",
@@ -128,6 +135,12 @@
         "wounded": 0,
         "survived": 150241,
         "displayPowerDelta": -97680,
+        "warriorStatusBuffs": {
+          "brute": { "attackPercent": 666, "defensePercent": 616, "hpPercent": 16.5, "damagePercent": 13.5 },
+          "cavalry": { "attackPercent": 212, "defensePercent": 202, "hpPercent": 11.5, "damagePercent": 11 },
+          "ranged": { "attackPercent": 88, "defensePercent": 88, "hpPercent": 9, "damagePercent": 11 },
+          "beast": { "attackPercent": 88, "defensePercent": 88, "hpPercent": 9, "damagePercent": 11 }
+        },
         "dinosaurs": [
           {
             "position": "top",

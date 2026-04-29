@@ -95,3 +95,4 @@ One complete battle set is enough to start. More samples will improve model cali
 - Chrome/Edge headless screenshot commands exited successfully but did not emit screenshot files, so visual verification still needs a normal browser check.
 - Revisited the unit videos after the user confirmed the full skill effects were visible while scrolling. Filled the remaining skill-effect placeholders: 射兵の「貫通」は「一定の確率で複数列の目標を攻撃」、巨獣の「不屈」は「突撃巨獣の防御力UP」。
 - Marked the current-battle inactive triggered effects: 騎兵の「突進」、騎射兵の「乱れ矢」、射兵の「貫通」、突撃巨獣の「不屈」。The skills remain in the reference, but their triggered effects should not be applied for this battle.
+- Added the visible A1/B1 battle-report warrior status buffs into `samples/battle-01.json` by troop family. Only the fully visible own-unit rows were structured; the enemy-warrior rows at the bottom of the screenshot remain incomplete.
