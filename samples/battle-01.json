@@ -236,6 +236,182 @@
           "beast": { "soldiers": 105442, "kills": 49325, "deaths": 9983 }
         }
       }
+    },
+    {
+      "slot": 2,
+      "sourceVideo": "C:\\Users\\ryota\\Downloads\\ScreenRecording_04-29-2026 10-18-34_1.MP4",
+      "actualWinner": "b",
+      "extractionStatus": "partial",
+      "notes": [
+        "Initial extraction from the 10:18:34 video. Aggregate result and dinosaur summary were read from clear frames; full unit rows still need frame-by-frame cleanup.",
+        "Warrior status buffs are partially visible in the extracted frames, so only clearly read values are stored."
+      ],
+      "a": {
+        "name": "maldw",
+        "result": "loss",
+        "soldiers": 168700,
+        "kills": 22682,
+        "deaths": 168700,
+        "wounded": 0,
+        "survived": 0,
+        "displayPowerDelta": -761112,
+        "warriorStatusBuffsPartial": {
+          "brute": { "attackPercent": 484.65, "defensePercent": 463.65 }
+        },
+        "dinosaurs": [
+          {
+            "position": "top",
+            "name": "怪力コング",
+            "level": 63,
+            "stars": 5,
+            "visibleSkillLevels": [2, 2, 2],
+            "visibleCombat": { "claw": 6, "crossedSwords": 2303 }
+          },
+          {
+            "position": "bottom-left",
+            "name": "翼竜系",
+            "level": 34,
+            "stars": 1,
+            "visibleSkillLevels": [2, 1, 1],
+            "visibleCombat": { "claw": 6, "crossedSwords": 1233 }
+          },
+          {
+            "position": "bottom-right",
+            "name": "レックス系",
+            "level": 46,
+            "stars": 5,
+            "visibleSkillLevels": [1, 6, 1]
+          }
+        ]
+      },
+      "b": {
+        "name": "Altriga",
+        "result": "win",
+        "soldiers": 169500,
+        "kills": 168700,
+        "deaths": 22682,
+        "wounded": 0,
+        "survived": 146818,
+        "displayPowerDelta": -139483,
+        "warriorStatusBuffsPartial": {
+          "brute": { "attackPercent": 683.65, "defensePercent": 529.65 }
+        },
+        "dinosaurs": [
+          {
+            "position": "top",
+            "name": "怪力コング",
+            "level": 75,
+            "stars": 5,
+            "visibleSkillLevels": [4, 4, 4],
+            "visibleCombat": { "claw": 7, "crossedSwords": 10388 }
+          },
+          {
+            "position": "bottom-left",
+            "name": "虎系",
+            "level": 50,
+            "stars": 2,
+            "visibleSkillLevels": [2, 2, 2],
+            "visibleCombat": { "claw": 12, "crossedSwords": 679 }
+          },
+          {
+            "position": "bottom-right",
+            "name": "翼竜系",
+            "level": 46,
+            "stars": 2,
+            "visibleSkillLevels": [2, 2, 1],
+            "visibleCombat": { "claw": 6, "crossedSwords": 2434 }
+          }
+        ]
+      }
+    },
+    {
+      "slot": 3,
+      "sourceVideo": "C:\\Users\\ryota\\Downloads\\ScreenRecording_04-29-2026 10-19-45_1.MP4",
+      "actualWinner": "a",
+      "extractionStatus": "partial",
+      "notes": [
+        "Initial extraction from the 10:19:45 video. Aggregate result, dinosaur summary, and visible warrior status buffs were read from clear frames; full unit rows still need frame-by-frame cleanup."
+      ],
+      "a": {
+        "name": "돌돌",
+        "result": "win",
+        "soldiers": 183264,
+        "kills": 162700,
+        "deaths": 45641,
+        "wounded": 0,
+        "survived": 137623,
+        "displayPowerDelta": -258796,
+        "warriorStatusBuffsPartial": {
+          "brute": { "attackPercent": 707.15, "defensePercent": 603.15, "hpPercent": 37, "damagePercent": 17 },
+          "cavalry": { "attackPercent": 406, "defensePercent": 98, "hpPercent": 12, "damagePercent": 24.5 },
+          "ranged": { "attackPercent": 118, "defensePercent": 94, "hpPercent": 10, "damagePercent": 9.5 },
+          "beast": { "attackPercent": 118 }
+        },
+        "dinosaurs": [
+          {
+            "position": "top",
+            "name": "怪力コング",
+            "level": 80,
+            "stars": 5,
+            "visibleSkillLevels": [7, 7, 6],
+            "visibleCombat": { "claw": 6, "crossedSwords": 11439 }
+          },
+          {
+            "position": "bottom-left",
+            "name": "獣脚系",
+            "level": 9,
+            "stars": 1,
+            "visibleCombat": { "claw": 9, "crossedSwords": 1477 }
+          },
+          {
+            "position": "bottom-right",
+            "name": "装甲系",
+            "level": 11,
+            "stars": 3,
+            "visibleCombat": { "claw": 11, "crossedSwords": 2541 }
+          }
+        ]
+      },
+      "b": {
+        "name": "킬방원",
+        "result": "loss",
+        "soldiers": 162700,
+        "kills": 45641,
+        "deaths": 162700,
+        "wounded": 0,
+        "survived": 0,
+        "displayPowerDelta": -760946,
+        "warriorStatusBuffsPartial": {
+          "brute": { "attackPercent": 528.75, "defensePercent": 483.75, "hpPercent": 20, "damagePercent": 14.5 },
+          "cavalry": { "attackPercent": 209, "defensePercent": 184, "hpPercent": 15, "damagePercent": 12 },
+          "ranged": { "attackPercent": 90, "defensePercent": 85, "hpPercent": 10, "damagePercent": 12 },
+          "beast": { "attackPercent": 90 }
+        },
+        "dinosaurs": [
+          {
+            "position": "top",
+            "name": "怪力コング",
+            "level": 55,
+            "stars": 5,
+            "visibleSkillLevels": [4, 3, 4],
+            "visibleCombat": { "claw": 5, "crossedSwords": 4064 }
+          },
+          {
+            "position": "bottom-left",
+            "name": "獣脚系",
+            "level": 5,
+            "stars": 1,
+            "visibleCombat": { "claw": 5, "crossedSwords": 279 }
+          },
+          {
+            "position": "bottom-right",
+            "name": "翼竜系",
+            "level": 5,
+            "stars": 1,
+            "visibleCombat": { "claw": 5, "crossedSwords": 1138 }
+          }
+        ]
+      }
     }
   ]
 }
