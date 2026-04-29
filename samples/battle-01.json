@@ -241,10 +241,10 @@
       "slot": 2,
       "sourceVideo": "C:\\Users\\ryota\\Downloads\\ScreenRecording_04-29-2026 10-18-34_1.MP4",
       "actualWinner": "b",
-      "extractionStatus": "partial",
+      "extractionStatus": "unit-breakdown-complete",
       "notes": [
-        "Initial extraction from the 10:18:34 video. Aggregate result and dinosaur summary were read from clear frames; full unit rows still need frame-by-frame cleanup.",
-        "Warrior status buffs are partially visible in the extracted frames, so only clearly read values are stored."
+        "Extraction from the 10:18:34 video. Aggregate result, dinosaur summary, warrior status buffs, and all unit rows were read from extracted frames.",
+        "Unit-row totals exactly match the battle summary for soldiers, kills, deaths, wounded, and survived."
       ],
       "a": {
         "name": "maldw",
@@ -287,6 +287,15 @@
           }
         ],
         "unitBreakdownPartial": [
+          { "tier": 8, "type": "infantry", "soldiers": 34520, "kills": 12136, "deaths": 34520, "wounded": 0, "survived": 0 },
+          { "tier": 8, "type": "beast", "soldiers": 30, "kills": 124, "deaths": 30, "wounded": 0, "survived": 0 },
+          { "tier": 8, "type": "ranged", "soldiers": 30, "kills": 10, "deaths": 30, "wounded": 0, "survived": 0 },
+          { "tier": 8, "type": "beast", "soldiers": 7235, "kills": 2084, "deaths": 7235, "wounded": 0, "survived": 0 },
+          { "tier": 7, "type": "infantry", "soldiers": 14707, "kills": 890, "deaths": 14707, "wounded": 0, "survived": 0 },
+          { "tier": 7, "type": "beast", "soldiers": 13501, "kills": 2916, "deaths": 13501, "wounded": 0, "survived": 0 },
+          { "tier": 7, "type": "cavalry", "soldiers": 12282, "kills": 330, "deaths": 12282, "wounded": 0, "survived": 0 },
+          { "tier": 6, "type": "infantry", "soldiers": 1725, "kills": 143, "deaths": 1725, "wounded": 0, "survived": 0 },
+          { "tier": 6, "type": "beast", "soldiers": 4087, "kills": 680, "deaths": 4087, "wounded": 0, "survived": 0 },
           { "tier": 6, "type": "ranged", "soldiers": 5106, "kills": 4, "deaths": 5106, "wounded": 0, "survived": 0 },
           { "tier": 6, "type": "beast", "soldiers": 14727, "kills": 168, "deaths": 14727, "wounded": 0, "survived": 0 },
           { "tier": 5, "type": "infantry", "soldiers": 1780, "kills": 931, "deaths": 1780, "wounded": 0, "survived": 0 },
@@ -296,6 +305,11 @@
           { "tier": 4, "type": "infantry", "soldiers": 1888, "kills": 61, "deaths": 1888, "wounded": 0, "survived": 0 },
           { "tier": 4, "type": "cavalry", "soldiers": 1609, "kills": 325, "deaths": 1609, "wounded": 0, "survived": 0 },
           { "tier": 4, "type": "cavalry", "soldiers": 1787, "kills": 48, "deaths": 1787, "wounded": 0, "survived": 0 },
+          { "tier": 4, "type": "beast", "soldiers": 2130, "kills": 14, "deaths": 2130, "wounded": 0, "survived": 0 },
+          { "tier": 3, "type": "infantry", "soldiers": 1120, "kills": 199, "deaths": 1120, "wounded": 0, "survived": 0 },
+          { "tier": 3, "type": "beast", "soldiers": 2603, "kills": 188, "deaths": 2603, "wounded": 0, "survived": 0 },
+          { "tier": 3, "type": "cavalry", "soldiers": 2569, "kills": 0, "deaths": 2569, "wounded": 0, "survived": 0 },
+          { "tier": 3, "type": "beast", "soldiers": 1740, "kills": 0, "deaths": 1740, "wounded": 0, "survived": 0 },
           { "tier": 2, "type": "infantry", "soldiers": 1264, "kills": 18, "deaths": 1264, "wounded": 0, "survived": 0 },
           { "tier": 2, "type": "beast", "soldiers": 1015, "kills": 68, "deaths": 1015, "wounded": 0, "survived": 0 },
           { "tier": 2, "type": "ranged", "soldiers": 433, "kills": 1, "deaths": 433, "wounded": 0, "survived": 0 },
@@ -323,7 +337,16 @@
         },
         "unitBreakdownPartial": [
           { "tier": 8, "type": "infantry", "soldiers": 35580, "kills": 57948, "deaths": 0, "wounded": 0, "survived": 35580 },
-          { "tier": 8, "type": "beast", "soldiers": 25982, "kills": 28706, "deaths": 1730, "wounded": 0, "survived": 24252 }
+          { "tier": 8, "type": "beast", "soldiers": 25982, "kills": 28706, "deaths": 1730, "wounded": 0, "survived": 24252 },
+          { "tier": 8, "type": "ranged", "soldiers": 16481, "kills": 5053, "deaths": 1534, "wounded": 0, "survived": 14947 },
+          { "tier": 8, "type": "beast", "soldiers": 18282, "kills": 9127, "deaths": 873, "wounded": 0, "survived": 17409 },
+          { "tier": 7, "type": "infantry", "soldiers": 34071, "kills": 39878, "deaths": 14810, "wounded": 0, "survived": 19261 },
+          { "tier": 7, "type": "beast", "soldiers": 21720, "kills": 22205, "deaths": 2807, "wounded": 0, "survived": 18913 },
+          { "tier": 7, "type": "cavalry", "soldiers": 13335, "kills": 2718, "deaths": 508, "wounded": 0, "survived": 12827 },
+          { "tier": 6, "type": "infantry", "soldiers": 210, "kills": 285, "deaths": 210, "wounded": 0, "survived": 0 },
+          { "tier": 6, "type": "beast", "soldiers": 210, "kills": 179, "deaths": 210, "wounded": 0, "survived": 0 },
+          { "tier": 6, "type": "ranged", "soldiers": 766, "kills": 1347, "deaths": 0, "wounded": 0, "survived": 766 },
+          { "tier": 6, "type": "beast", "soldiers": 2863, "kills": 1254, "deaths": 0, "wounded": 0, "survived": 2863 }
         ],
         "dinosaurs": [
           {
@@ -357,9 +380,10 @@
       "slot": 3,
       "sourceVideo": "C:\\Users\\ryota\\Downloads\\ScreenRecording_04-29-2026 10-19-45_1.MP4",
       "actualWinner": "a",
-      "extractionStatus": "partial",
+      "extractionStatus": "unit-breakdown-complete",
       "notes": [
-        "Initial extraction from the 10:19:45 video. Aggregate result, dinosaur summary, and visible warrior status buffs were read from clear frames; full unit rows still need frame-by-frame cleanup."
+        "Extraction from the 10:19:45 video. Aggregate result, dinosaur summary, warrior status buffs, and all unit rows were read from extracted frames.",
+        "Unit-row totals exactly match the battle summary for soldiers, kills, deaths, wounded, and survived."
       ],
       "a": {
         "name": "돌돌",
@@ -403,7 +427,22 @@
         "unitBreakdownPartial": [
           { "tier": 8, "type": "infantry", "soldiers": 35958, "kills": 70179, "deaths": 9060, "wounded": 0, "survived": 26898 },
           { "tier": 8, "type": "beast", "soldiers": 36010, "kills": 44367, "deaths": 1091, "wounded": 0, "survived": 34919 },
-          { "tier": 8, "type": "ranged", "soldiers": 35292, "kills": 1594, "deaths": 4953, "wounded": 0, "survived": 30339 }
+          { "tier": 8, "type": "ranged", "soldiers": 35292, "kills": 1594, "deaths": 4953, "wounded": 0, "survived": 30339 },
+          { "tier": 8, "type": "beast", "soldiers": 35618, "kills": 1388, "deaths": 5291, "wounded": 0, "survived": 30327 },
+          { "tier": 7, "type": "infantry", "soldiers": 4237, "kills": 3678, "deaths": 4237, "wounded": 0, "survived": 0 },
+          { "tier": 7, "type": "beast", "soldiers": 4066, "kills": 20063, "deaths": 0, "wounded": 0, "survived": 4066 },
+          { "tier": 7, "type": "cavalry", "soldiers": 4317, "kills": 504, "deaths": 268, "wounded": 0, "survived": 4049 },
+          { "tier": 7, "type": "beast", "soldiers": 4276, "kills": 652, "deaths": 1882, "wounded": 0, "survived": 2394 },
+          { "tier": 6, "type": "infantry", "soldiers": 3076, "kills": 2167, "deaths": 3076, "wounded": 0, "survived": 0 },
+          { "tier": 6, "type": "beast", "soldiers": 3110, "kills": 3930, "deaths": 3110, "wounded": 0, "survived": 0 },
+          { "tier": 6, "type": "ranged", "soldiers": 3830, "kills": 314, "deaths": 370, "wounded": 0, "survived": 3460 },
+          { "tier": 6, "type": "beast", "soldiers": 3110, "kills": 399, "deaths": 3110, "wounded": 0, "survived": 0 },
+          { "tier": 5, "type": "infantry", "soldiers": 1430, "kills": 5842, "deaths": 1430, "wounded": 0, "survived": 0 },
+          { "tier": 5, "type": "beast", "soldiers": 580, "kills": 3961, "deaths": 0, "wounded": 0, "survived": 580 },
+          { "tier": 5, "type": "ranged", "soldiers": 630, "kills": 30, "deaths": 598, "wounded": 0, "survived": 32 },
+          { "tier": 5, "type": "beast", "soldiers": 559, "kills": 140, "deaths": 0, "wounded": 0, "survived": 559 },
+          { "tier": 4, "type": "infantry", "soldiers": 3978, "kills": 809, "deaths": 3978, "wounded": 0, "survived": 0 },
+          { "tier": 4, "type": "beast", "soldiers": 3187, "kills": 2683, "deaths": 3187, "wounded": 0, "survived": 0 }
         ]
       },
       "b": {
@@ -454,7 +493,19 @@
           { "tier": 7, "type": "beast", "soldiers": 16510, "kills": 10126, "deaths": 16510, "wounded": 0, "survived": 0 },
           { "tier": 7, "type": "cavalry", "soldiers": 16510, "kills": 1547, "deaths": 16510, "wounded": 0, "survived": 0 },
           { "tier": 7, "type": "beast", "soldiers": 16510, "kills": 2431, "deaths": 16510, "wounded": 0, "survived": 0 },
-          { "tier": 6, "type": "infantry", "soldiers": 3160, "kills": 979, "deaths": 3160, "wounded": 0, "survived": 0 }
+          { "tier": 6, "type": "infantry", "soldiers": 3160, "kills": 979, "deaths": 3160, "wounded": 0, "survived": 0 },
+          { "tier": 6, "type": "beast", "soldiers": 3160, "kills": 248, "deaths": 3160, "wounded": 0, "survived": 0 },
+          { "tier": 6, "type": "ranged", "soldiers": 3960, "kills": 623, "deaths": 3960, "wounded": 0, "survived": 0 },
+          { "tier": 6, "type": "beast", "soldiers": 3160, "kills": 175, "deaths": 3160, "wounded": 0, "survived": 0 },
+          { "tier": 5, "type": "infantry", "soldiers": 6750, "kills": 5729, "deaths": 6750, "wounded": 0, "survived": 0 },
+          { "tier": 5, "type": "beast", "soldiers": 5950, "kills": 2623, "deaths": 5950, "wounded": 0, "survived": 0 },
+          { "tier": 5, "type": "ranged", "soldiers": 5950, "kills": 312, "deaths": 5950, "wounded": 0, "survived": 0 },
+          { "tier": 5, "type": "beast", "soldiers": 5950, "kills": 804, "deaths": 5950, "wounded": 0, "survived": 0 },
+          { "tier": 4, "type": "infantry", "soldiers": 10460, "kills": 898, "deaths": 10460, "wounded": 0, "survived": 0 },
+          { "tier": 4, "type": "beast", "soldiers": 10460, "kills": 675, "deaths": 10460, "wounded": 0, "survived": 0 },
+          { "tier": 4, "type": "cavalry", "soldiers": 10460, "kills": 543, "deaths": 10460, "wounded": 0, "survived": 0 },
+          { "tier": 4, "type": "beast", "soldiers": 10460, "kills": 120, "deaths": 10460, "wounded": 0, "survived": 0 },
+          { "tier": 3, "type": "infantry", "soldiers": 1740, "kills": 1155, "deaths": 1740, "wounded": 0, "survived": 0 }
         ]
       }
     }
