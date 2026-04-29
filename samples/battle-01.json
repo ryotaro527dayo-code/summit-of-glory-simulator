@@ -255,8 +255,11 @@
         "wounded": 0,
         "survived": 0,
         "displayPowerDelta": -761112,
-        "warriorStatusBuffsPartial": {
-          "brute": { "attackPercent": 484.65, "defensePercent": 463.65 }
+        "warriorStatusBuffs": {
+          "brute": { "attackPercent": 484.65, "defensePercent": 463.65, "hpPercent": 14.5, "damagePercent": 13 },
+          "cavalry": { "attackPercent": 104, "defensePercent": 43, "hpPercent": 5, "damagePercent": 6 },
+          "ranged": { "attackPercent": 44, "defensePercent": 43, "hpPercent": 4.5, "damagePercent": 6 },
+          "beast": { "attackPercent": 154.75, "defensePercent": 151.75, "hpPercent": 4, "damagePercent": 5.5 }
         },
         "dinosaurs": [
           {
@@ -282,6 +285,25 @@
             "stars": 5,
             "visibleSkillLevels": [1, 6, 1]
           }
+        ],
+        "unitBreakdownPartial": [
+          { "tier": 6, "type": "ranged", "soldiers": 5106, "kills": 4, "deaths": 5106, "wounded": 0, "survived": 0 },
+          { "tier": 6, "type": "beast", "soldiers": 14727, "kills": 168, "deaths": 14727, "wounded": 0, "survived": 0 },
+          { "tier": 5, "type": "infantry", "soldiers": 1780, "kills": 931, "deaths": 1780, "wounded": 0, "survived": 0 },
+          { "tier": 5, "type": "beast", "soldiers": 1308, "kills": 740, "deaths": 1308, "wounded": 0, "survived": 0 },
+          { "tier": 5, "type": "ranged", "soldiers": 1038, "kills": 32, "deaths": 1038, "wounded": 0, "survived": 0 },
+          { "tier": 5, "type": "beast", "soldiers": 1229, "kills": 236, "deaths": 1229, "wounded": 0, "survived": 0 },
+          { "tier": 4, "type": "infantry", "soldiers": 1888, "kills": 61, "deaths": 1888, "wounded": 0, "survived": 0 },
+          { "tier": 4, "type": "cavalry", "soldiers": 1609, "kills": 325, "deaths": 1609, "wounded": 0, "survived": 0 },
+          { "tier": 4, "type": "cavalry", "soldiers": 1787, "kills": 48, "deaths": 1787, "wounded": 0, "survived": 0 },
+          { "tier": 2, "type": "infantry", "soldiers": 1264, "kills": 18, "deaths": 1264, "wounded": 0, "survived": 0 },
+          { "tier": 2, "type": "beast", "soldiers": 1015, "kills": 68, "deaths": 1015, "wounded": 0, "survived": 0 },
+          { "tier": 2, "type": "ranged", "soldiers": 433, "kills": 1, "deaths": 433, "wounded": 0, "survived": 0 },
+          { "tier": 2, "type": "beast", "soldiers": 1275, "kills": 3, "deaths": 1275, "wounded": 0, "survived": 0 },
+          { "tier": 1, "type": "infantry", "soldiers": 16150, "kills": 62, "deaths": 16150, "wounded": 0, "survived": 0 },
+          { "tier": 1, "type": "beast", "soldiers": 16339, "kills": 246, "deaths": 16339, "wounded": 0, "survived": 0 },
+          { "tier": 1, "type": "ranged", "soldiers": 3031, "kills": 3, "deaths": 3031, "wounded": 0, "survived": 0 },
+          { "tier": 1, "type": "beast", "soldiers": 442, "kills": 22, "deaths": 442, "wounded": 0, "survived": 0 }
         ]
       },
       "b": {
@@ -293,9 +315,16 @@
         "wounded": 0,
         "survived": 146818,
         "displayPowerDelta": -139483,
-        "warriorStatusBuffsPartial": {
-          "brute": { "attackPercent": 683.65, "defensePercent": 529.65 }
+        "warriorStatusBuffs": {
+          "brute": { "attackPercent": 683.65, "defensePercent": 529.65, "hpPercent": 25, "damagePercent": 21 },
+          "cavalry": { "attackPercent": 201, "defensePercent": 87, "hpPercent": 10, "damagePercent": 16 },
+          "ranged": { "attackPercent": 92, "defensePercent": 87, "hpPercent": 10, "damagePercent": 11 },
+          "beast": { "attackPercent": 92, "defensePercent": 87, "hpPercent": 10, "damagePercent": 11 }
         },
+        "unitBreakdownPartial": [
+          { "tier": 8, "type": "infantry", "soldiers": 35580, "kills": 57948, "deaths": 0, "wounded": 0, "survived": 35580 },
+          { "tier": 8, "type": "beast", "soldiers": 25982, "kills": 28706, "deaths": 1730, "wounded": 0, "survived": 24252 }
+        ],
         "dinosaurs": [
           {
             "position": "top",
@@ -341,7 +370,7 @@
         "wounded": 0,
         "survived": 137623,
         "displayPowerDelta": -258796,
-        "warriorStatusBuffsPartial": {
+        "warriorStatusBuffs": {
           "brute": { "attackPercent": 707.15, "defensePercent": 603.15, "hpPercent": 37, "damagePercent": 17 },
           "cavalry": { "attackPercent": 406, "defensePercent": 98, "hpPercent": 12, "damagePercent": 24.5 },
           "ranged": { "attackPercent": 118, "defensePercent": 94, "hpPercent": 10, "damagePercent": 9.5 },
@@ -370,6 +399,11 @@
             "stars": 3,
             "visibleCombat": { "claw": 11, "crossedSwords": 2541 }
           }
+        ],
+        "unitBreakdownPartial": [
+          { "tier": 8, "type": "infantry", "soldiers": 35958, "kills": 70179, "deaths": 9060, "wounded": 0, "survived": 26898 },
+          { "tier": 8, "type": "beast", "soldiers": 36010, "kills": 44367, "deaths": 1091, "wounded": 0, "survived": 34919 },
+          { "tier": 8, "type": "ranged", "soldiers": 35292, "kills": 1594, "deaths": 4953, "wounded": 0, "survived": 30339 }
         ]
       },
       "b": {
@@ -381,7 +415,7 @@
         "wounded": 0,
         "survived": 0,
         "displayPowerDelta": -760946,
-        "warriorStatusBuffsPartial": {
+        "warriorStatusBuffs": {
           "brute": { "attackPercent": 528.75, "defensePercent": 483.75, "hpPercent": 20, "damagePercent": 14.5 },
           "cavalry": { "attackPercent": 209, "defensePercent": 184, "hpPercent": 15, "damagePercent": 12 },
           "ranged": { "attackPercent": 90, "defensePercent": 85, "hpPercent": 10, "damagePercent": 12 },
@@ -410,6 +444,17 @@
             "stars": 1,
             "visibleCombat": { "claw": 5, "crossedSwords": 1138 }
           }
+        ],
+        "unitBreakdownPartial": [
+          { "tier": 8, "type": "infantry", "soldiers": 3760, "kills": 6575, "deaths": 3760, "wounded": 0, "survived": 0 },
+          { "tier": 8, "type": "beast", "soldiers": 3760, "kills": 5223, "deaths": 3760, "wounded": 0, "survived": 0 },
+          { "tier": 8, "type": "ranged", "soldiers": 3760, "kills": 404, "deaths": 3760, "wounded": 0, "survived": 0 },
+          { "tier": 8, "type": "beast", "soldiers": 3760, "kills": 1173, "deaths": 3760, "wounded": 0, "survived": 0 },
+          { "tier": 7, "type": "infantry", "soldiers": 16510, "kills": 3278, "deaths": 16510, "wounded": 0, "survived": 0 },
+          { "tier": 7, "type": "beast", "soldiers": 16510, "kills": 10126, "deaths": 16510, "wounded": 0, "survived": 0 },
+          { "tier": 7, "type": "cavalry", "soldiers": 16510, "kills": 1547, "deaths": 16510, "wounded": 0, "survived": 0 },
+          { "tier": 7, "type": "beast", "soldiers": 16510, "kills": 2431, "deaths": 16510, "wounded": 0, "survived": 0 },
+          { "tier": 6, "type": "infantry", "soldiers": 3160, "kills": 979, "deaths": 3160, "wounded": 0, "survived": 0 }
         ]
       }
     }
