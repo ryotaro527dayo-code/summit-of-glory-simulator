@@ -20,6 +20,15 @@ const matchTemplate = document.querySelector("#match-template");
 const fighterTemplate = document.querySelector("#fighter-template");
 const matchesEl = document.querySelector("#matches");
 
+Object.assign(NAME_OVERRIDES, {
+  "4:a": "Repeat A1 Ratnik",
+  "4:b": "Repeat B1",
+  "5:a": "Repeat A2 maldw",
+  "5:b": "Repeat B2 Altriga",
+  "6:a": "Repeat A3",
+  "6:b": "Repeat B3",
+});
+
 let battleData = null;
 let unitReference = null;
 let unitStats = new Map();
@@ -50,6 +59,39 @@ function rowList(side) {
 
 function displayName(match, sideKey) {
   return NAME_OVERRIDES[`${match.slot}:${sideKey}`] || match[sideKey].name || `${sideKey.toUpperCase()}${match.slot}`;
+}
+
+function cloneData(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+function mergeSideFromBase(baseSide, currentSide) {
+  const inherited = cloneData(baseSide || {});
+  const current = cloneData(currentSide || {});
+  return {
+    ...inherited,
+    ...current,
+    warriorStatusBuffs: current.warriorStatusBuffs || inherited.warriorStatusBuffs,
+    dinosaurs: current.dinosaurs || inherited.dinosaurs,
+    unitBreakdown: current.unitBreakdown || inherited.unitBreakdown,
+    unitBreakdownPartial: current.unitBreakdownPartial || inherited.unitBreakdownPartial,
+  };
+}
+
+function resolveMatches(matches) {
+  const bySlot = new Map((matches || []).map((match) => [match.slot, match]));
+  return (matches || []).map((match) => {
+    if (!match.sameSetupAsSlot) return match;
+    const base = bySlot.get(match.sameSetupAsSlot);
+    if (!base) return match;
+    return {
+      ...cloneData(base),
+      ...cloneData(match),
+      a: mergeSideFromBase(base.a, match.a),
+      b: mergeSideFromBase(base.b, match.b),
+      inheritedFrom: base.slot,
+    };
+  });
 }
 
 function buildUnitStats(reference) {
@@ -304,6 +346,74 @@ function render() {
   });
 }
 
+function renderResolved() {
+  if (!battleData || !unitReference) return;
+  matchesEl.innerHTML = "";
+  const iterations = getControl("iterations");
+  const matches = resolveMatches(battleData.matches);
+  const primaryMatches = matches.filter((match) => !match.sameSetupAsSlot);
+  const probabilities = [];
+  const primaryProbabilities = [];
+  const perMatchModels = [];
+
+  matches.forEach((match) => {
+    const aModel = sideModel(match.a);
+    const bModel = sideModel(match.b);
+    const probability = duelProbability(aModel, bModel);
+    probabilities.push(probability);
+    if (!match.sameSetupAsSlot) primaryProbabilities.push(probability);
+    perMatchModels.push({ aModel, bModel, probability });
+  });
+
+  const seriesProbabilities = primaryProbabilities.length ? primaryProbabilities : probabilities;
+  const primaryAverage = seriesProbabilities.reduce((a, b) => a + b, 0) / seriesProbabilities.length;
+  const series = runSeries(seriesProbabilities, iterations);
+  const aSeries = series.aWins / iterations;
+  const bSeries = 1 - aSeries;
+  const patterns = Object.entries(series.patterns).sort((a, b) => b[1] - a[1]);
+  const hits = matches.filter((match, index) => {
+    const predicted = probabilities[index] >= 0.5 ? "a" : "b";
+    return predicted === match.actualWinner;
+  }).length;
+
+  setText("#iterations-value", iterations.toLocaleString("ja-JP"));
+  setText("#variance-value", getControl("variance").toString());
+  setText("#casualty-value", `${getControl("casualty-weight")}%`);
+  setText("#dino-value", `${getControl("dino-weight")}%`);
+  setText("#team-a-series", formatPercent(aSeries));
+  setText("#team-b-series", formatPercent(bSeries));
+  setText("#team-a-pattern", `average ${formatPercent(primaryAverage)}`);
+  setText("#team-b-pattern", `average ${formatPercent(1 - primaryAverage)}`);
+  $("#team-a-meter").style.width = `${aSeries * 100}%`;
+  $("#team-b-meter").style.width = `${bSeries * 100}%`;
+  setText("#recommended-side", aSeries >= bSeries ? "A" : "B");
+  setText("#edge-rate", formatPercent(Math.abs(aSeries - bSeries)));
+  setText("#model-accuracy", `${hits}/${matches.length}`);
+  setText("#series-pattern", `${patterns[0][0]} ${formatPercent(patterns[0][1] / iterations)}`);
+  setText("#confidence", Math.abs(aSeries - bSeries) > 0.2 ? "clear edge" : "close");
+  setText("#data-status", `${matches.length} samples / ${primaryMatches.length} primary`);
+  setText("#data-note", "battle-01.json + unit-reference.json");
+
+  matches.forEach((match, index) => {
+    const node = matchTemplate.content.cloneNode(true);
+    const { aModel, bModel, probability } = perMatchModels[index];
+    const predicted = probability >= 0.5 ? "a" : "b";
+    const repeatLabel = match.sameSetupAsSlot ? ` / repeat of ${match.sameSetupAsSlot}` : "";
+    setText(node.querySelector(".match-label"), `MATCH ${match.slot}${repeatLabel}`);
+    setText(node.querySelector(".match-title"), `${displayName(match, "a")} vs ${displayName(match, "b")}`);
+    setText(node.querySelector(".match-winrate"), `A ${formatPercent(probability)}`);
+    renderFighter(node.querySelector(".fighter-a"), match, "a", aModel);
+    renderFighter(node.querySelector(".fighter-b"), match, "b", bModel);
+    setText(node.querySelector(".actual-winner"), match.actualWinner === "a" ? "A" : "B");
+    const check = node.querySelector(".prediction-check");
+    const isHit = predicted === match.actualWinner;
+    check.classList.add(isHit ? "prediction-hit" : "prediction-miss");
+    setText(check, isHit ? `hit (${predicted.toUpperCase()})` : `miss: predicted ${predicted.toUpperCase()}`);
+    setText(node.querySelector(".reason"), predictionReason(aModel, bModel));
+    matchesEl.append(node);
+  });
+}
+
 async function loadData() {
   try {
     const [battleResponse, unitResponse] = await Promise.all([
@@ -313,7 +423,7 @@ async function loadData() {
     battleData = await battleResponse.json();
     unitReference = await unitResponse.json();
     buildUnitStats(unitReference);
-    render();
+    renderResolved();
   } catch (error) {
     setText("#data-status", "未読込");
     setText("#data-note", "ローカルサーバー経由で開いてください");
@@ -322,8 +432,8 @@ async function loadData() {
 }
 
 ["iterations", "variance", "casualty-weight", "dino-weight", "trigger-skills"].forEach((id) => {
-  $(`#${id}`).addEventListener("input", render);
-  $(`#${id}`).addEventListener("change", render);
+  $(`#${id}`).addEventListener("input", renderResolved);
+  $(`#${id}`).addEventListener("change", renderResolved);
 });
 
 loadData();

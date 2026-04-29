@@ -508,6 +508,96 @@
           { "tier": 3, "type": "infantry", "soldiers": 1740, "kills": 1155, "deaths": 1740, "wounded": 0, "survived": 0 }
         ]
       }
+    },
+    {
+      "slot": 4,
+      "sameSetupAsSlot": 1,
+      "sourceVideo": "C:\\Users\\ryota\\Downloads\\ScreenRecording_04-29-2026 10-21-16_1.MP4",
+      "actualWinner": "b",
+      "extractionStatus": "repeat-summary",
+      "notes": [
+        "Same setup as slot 1. Summary values were read from the repeat-result video; unit rows, buffs, and dinosaurs should be inherited from slot 1."
+      ],
+      "a": {
+        "name": "Ratnik",
+        "result": "loss",
+        "soldiers": 120499,
+        "kills": 28600,
+        "deaths": 120499,
+        "wounded": 0,
+        "survived": 0,
+        "displayPowerDelta": -569555
+      },
+      "b": {
+        "name": "준준",
+        "result": "win",
+        "soldiers": 175700,
+        "kills": 120499,
+        "deaths": 28600,
+        "wounded": 0,
+        "survived": 147100,
+        "displayPowerDelta": -112699
+      }
+    },
+    {
+      "slot": 5,
+      "sameSetupAsSlot": 2,
+      "sourceVideo": "C:\\Users\\ryota\\Downloads\\ScreenRecording_04-29-2026 10-22-31_1.MP4",
+      "actualWinner": "b",
+      "extractionStatus": "repeat-summary",
+      "notes": [
+        "Same setup as slot 2. Summary values were read from the repeat-result video; unit rows, buffs, and dinosaurs should be inherited from slot 2."
+      ],
+      "a": {
+        "name": "maldw",
+        "result": "loss",
+        "soldiers": 168700,
+        "kills": 19958,
+        "deaths": 168700,
+        "wounded": 0,
+        "survived": 0,
+        "displayPowerDelta": -761112
+      },
+      "b": {
+        "name": "Altriga",
+        "result": "win",
+        "soldiers": 169500,
+        "kills": 168700,
+        "deaths": 19958,
+        "wounded": 0,
+        "survived": 149542,
+        "displayPowerDelta": -122973
+      }
+    },
+    {
+      "slot": 6,
+      "sameSetupAsSlot": 3,
+      "sourceVideo": "C:\\Users\\ryota\\Downloads\\ScreenRecording_04-29-2026 10-23-26_1.MP4",
+      "actualWinner": "a",
+      "extractionStatus": "repeat-summary",
+      "notes": [
+        "Same setup as slot 3. Summary values were read from the repeat-result video; unit rows, buffs, and dinosaurs should be inherited from slot 3."
+      ],
+      "a": {
+        "name": "돌돌",
+        "result": "win",
+        "soldiers": 183264,
+        "kills": 162700,
+        "deaths": 53697,
+        "wounded": 0,
+        "survived": 129567,
+        "displayPowerDelta": -319092
+      },
+      "b": {
+        "name": "킬방원",
+        "result": "loss",
+        "soldiers": 162700,
+        "kills": 53697,
+        "deaths": 162700,
+        "wounded": 0,
+        "survived": 0,
+        "displayPowerDelta": -760946
+      }
     }
   ]
 }
