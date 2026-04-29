@@ -7,15 +7,29 @@
     "The visible detail table totals match the aggregate report: soldiers 120499, kills 25459, deaths 120499.",
     "B1 detail rows were added from follow-up screenshots. B1 row totals match the aggregate report: soldiers 175700, kills 120499, deaths 25459, survived 150241.",
     "A1 and B1 dinosaur stats/skills were added from ScreenRecording_04-28-2026 18-35-57_1.MP4. Long skill descriptions were checked against the scrolled video frames.",
-    "For this battle, the listed inactive skill effects should be treated as not triggered, even when the unit has the skill.",
+    "Skill-trigger assumptions are side-specific: A1 may have missed several triggered effects, while B1 may have triggered the same effects.",
     "Warrior status buffs were added from the battle report screenshot. The bottom enemy-warrior rows are only partially visible, so only the fully visible own-unit rows are structured."
   ],
-  "inactiveSkillEffects": [
-    { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃", "reason": "今回の戦闘条件では発動しない" },
-    { "name": "乱れ矢", "effect": "突進時に一定の確率で1列目の敵を同時に攻撃", "reason": "今回の戦闘条件では発動しない" },
-    { "name": "貫通", "effect": "一定の確率で複数列の目標を攻撃", "reason": "今回の戦闘条件では発動しない" },
-    { "name": "不屈", "effect": "突撃巨獣の防御力UP", "reason": "今回の戦闘条件では発動しない" }
-  ],
+  "skillTriggerAssumptions": {
+    "a": {
+      "status": "possiblyInactive",
+      "skills": [
+        { "name": "身代わり", "effect": "一定の確率で敵騎兵の突進ダメージを防ぐ", "reason": "A1側では発動していない可能性がある" },
+        { "name": "熱狂", "effect": "突進後の次のターンに攻撃力UP", "reason": "A1側では発動していない可能性がある" },
+        { "name": "貫通", "effect": "一定の確率で目標の後ろ1列にダメージを与える", "referenceEffect": "一定の確率で複数列の目標を攻撃", "reason": "A1側では発動していない可能性がある" },
+        { "name": "隕石", "effect": "長射程巨獣の攻撃力UP", "reason": "A1側では発動していない可能性がある" }
+      ]
+    },
+    "b": {
+      "status": "possiblyActive",
+      "skills": [
+        { "name": "身代わり", "effect": "一定の確率で敵騎兵の突進ダメージを防ぐ", "reason": "B1側では発動している可能性がある" },
+        { "name": "熱狂", "effect": "突進後の次のターンに攻撃力UP", "reason": "B1側では発動している可能性がある" },
+        { "name": "貫通", "effect": "一定の確率で目標の後ろ1列にダメージを与える", "referenceEffect": "一定の確率で複数列の目標を攻撃", "reason": "B1側では発動している可能性がある" },
+        { "name": "隕石", "effect": "長射程巨獣の攻撃力UP", "reason": "B1側では発動している可能性がある" }
+      ]
+    }
+  },
   "matches": [
     {
       "slot": 1,

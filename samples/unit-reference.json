@@ -3,8 +3,7 @@
   "source": "user videos",
   "notes": [
     "Reference data for unit/Tier stats and skills extracted from the four training-ground videos.",
-    "All 40 unit tiers have numeric stats and skill effect text. Entries marked partial contain at least one lower stat inferred from tier pattern rather than directly read from a detail panel.",
-    "For the current battle analysis, skills marked activeInCurrentBattle=false are kept in the reference but should not be applied as triggered effects."
+    "All 40 unit tiers have numeric stats and skill effect text. Entries marked partial contain at least one lower stat inferred from tier pattern rather than directly read from a detail panel."
   ],
   "sources": [
     {
@@ -165,7 +164,7 @@
       "name": "突撃騎兵 I",
       "stats": { "power": 1, "attack": 11, "defense": 8, "hp": 4, "speed": 14, "load": 48, "range": 1, "foodCost": 0.21 },
       "skills": [
-        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃", "activeInCurrentBattle": false, "inactiveReason": "今回の戦闘条件では発動しない" },
+        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
         { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
         { "name": "回避", "effect": "一定の確率でダメージを回避" },
         { "name": "熱狂", "effect": "突進後の次のターンに攻撃力UP" }
@@ -178,7 +177,7 @@
       "name": "突撃騎兵 II",
       "stats": { "power": 1.4, "attack": 15, "defense": 11, "hp": 4, "speed": 14, "load": 48, "range": 1, "foodCost": 0.42 },
       "skills": [
-        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃", "activeInCurrentBattle": false, "inactiveReason": "今回の戦闘条件では発動しない" },
+        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
         { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
         { "name": "回避", "effect": "一定の確率でダメージを回避" }
       ],
@@ -190,7 +189,7 @@
       "name": "突撃騎兵 III",
       "stats": { "power": 1.9, "attack": 20, "defense": 15, "hp": 6, "speed": 14, "load": 56, "range": 1, "foodCost": 0.63 },
       "skills": [
-        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃", "activeInCurrentBattle": false, "inactiveReason": "今回の戦闘条件では発動しない" },
+        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
         { "name": "敏捷", "effect": "行動隊速度が大幅UP" }
       ],
       "confidence": "verified"
@@ -201,7 +200,7 @@
       "name": "騎射兵 IV",
       "stats": { "power": 2.6, "attack": 32, "defense": 17, "hp": 7, "speed": 13, "load": 56, "range": 4, "foodCost": 0.83 },
       "skills": [
-        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃", "activeInCurrentBattle": false, "inactiveReason": "今回の戦闘条件では発動しない" },
+        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
         { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
         { "name": "資源争奪", "effect": "資源スポットでの戦闘時に攻撃バフが発動" }
       ],
@@ -213,10 +212,10 @@
       "name": "騎射兵 V",
       "stats": { "power": 3.5, "attack": 41, "defense": 22, "hp": 9, "speed": 13, "load": 64, "range": 4, "foodCost": 1.04 },
       "skills": [
-        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃", "activeInCurrentBattle": false, "inactiveReason": "今回の戦闘条件では発動しない" },
+        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
         { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
         { "name": "資源争奪", "effect": "資源スポットでの戦闘時に攻撃バフが発動" },
-        { "name": "乱れ矢", "effect": "突進時に一定の確率で1列目の敵を同時に攻撃", "activeInCurrentBattle": false, "inactiveReason": "今回の戦闘条件では発動しない" }
+        { "name": "乱れ矢", "effect": "突進時に一定の確率で1列目の敵を同時に攻撃" }
       ],
       "confidence": "partial"
     },
@@ -226,7 +225,7 @@
       "name": "突撃騎兵 VI",
       "stats": { "power": 4.6, "attack": 44, "defense": 32, "hp": 11, "speed": 14, "load": 64, "range": 1, "foodCost": 1.25 },
       "skills": [
-        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃", "activeInCurrentBattle": false, "inactiveReason": "今回の戦闘条件では発動しない" },
+        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
         { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
         { "name": "回避", "effect": "一定の確率でダメージを回避" }
       ],
@@ -238,10 +237,10 @@
       "name": "騎射兵 VII",
       "stats": { "power": 5.9, "attack": 63, "defense": 34, "hp": 13, "speed": 13, "load": 72, "range": 4, "foodCost": 1.46 },
       "skills": [
-        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃", "activeInCurrentBattle": false, "inactiveReason": "今回の戦闘条件では発動しない" },
+        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
         { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
         { "name": "資源争奪", "effect": "資源スポットでの戦闘時に攻撃バフが発動" },
-        { "name": "乱れ矢", "effect": "突進時に一定の確率で1列目の敵を同時に攻撃", "activeInCurrentBattle": false, "inactiveReason": "今回の戦闘条件では発動しない" }
+        { "name": "乱れ矢", "effect": "突進時に一定の確率で1列目の敵を同時に攻撃" }
       ],
       "confidence": "partial"
     },
@@ -251,7 +250,7 @@
       "name": "突撃騎兵 VIII",
       "stats": { "power": 7.4, "attack": 64, "defense": 47, "hp": 15, "speed": 14, "load": 72, "range": 1, "foodCost": 1.67 },
       "skills": [
-        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃", "activeInCurrentBattle": false, "inactiveReason": "今回の戦闘条件では発動しない" },
+        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
         { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
         { "name": "回避", "effect": "一定の確率でダメージを回避" }
       ],
@@ -263,10 +262,10 @@
       "name": "騎射兵 IX",
       "stats": { "power": 9.1, "attack": 91, "defense": 49, "hp": 18, "speed": 13, "load": 80, "range": 4, "foodCost": 1.88 },
       "skills": [
-        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃", "activeInCurrentBattle": false, "inactiveReason": "今回の戦闘条件では発動しない" },
+        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
         { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
         { "name": "資源争奪", "effect": "資源スポットでの戦闘時に攻撃バフが発動" },
-        { "name": "乱れ矢", "effect": "突進時に一定の確率で1列目の敵を同時に攻撃", "activeInCurrentBattle": false, "inactiveReason": "今回の戦闘条件では発動しない" }
+        { "name": "乱れ矢", "effect": "突進時に一定の確率で1列目の敵を同時に攻撃" }
       ],
       "confidence": "partial"
     },
@@ -276,7 +275,7 @@
       "name": "突撃騎兵 X",
       "stats": { "power": 11, "attack": 90, "defense": 65, "hp": 21, "speed": 14, "load": 80, "range": 1, "foodCost": 2.08 },
       "skills": [
-        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃", "activeInCurrentBattle": false, "inactiveReason": "今回の戦闘条件では発動しない" },
+        { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
         { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
         { "name": "回避", "effect": "一定の確率でダメージを回避" }
       ],
@@ -327,7 +326,7 @@
         { "name": "強化", "effect": "攻撃力が大幅UP" },
         { "name": "射術", "effect": "射程が中程度UP" },
         { "name": "防御", "effect": "集落防衛時に攻撃バフが発動" },
-        { "name": "貫通", "effect": "一定の確率で複数列の目標を攻撃", "activeInCurrentBattle": false, "inactiveReason": "今回の戦闘条件では発動しない" }
+        { "name": "貫通", "effect": "一定の確率で複数列の目標を攻撃" }
       ],
       "confidence": "partial"
     },
@@ -364,7 +363,7 @@
         { "name": "強化", "effect": "攻撃力が大幅UP" },
         { "name": "射術", "effect": "射程が中程度UP" },
         { "name": "防御", "effect": "集落防衛時に攻撃バフが発動" },
-        { "name": "貫通", "effect": "一定の確率で複数列の目標を攻撃", "activeInCurrentBattle": false, "inactiveReason": "今回の戦闘条件では発動しない" }
+        { "name": "貫通", "effect": "一定の確率で複数列の目標を攻撃" }
       ],
       "confidence": "partial"
     },
@@ -389,7 +388,7 @@
         { "name": "強化", "effect": "攻撃力が大幅UP" },
         { "name": "射術", "effect": "射程が中程度UP" },
         { "name": "防御", "effect": "集落防衛時に攻撃バフが発動" },
-        { "name": "貫通", "effect": "一定の確率で複数列の目標を攻撃", "activeInCurrentBattle": false, "inactiveReason": "今回の戦闘条件では発動しない" }
+        { "name": "貫通", "effect": "一定の確率で複数列の目標を攻撃" }
       ],
       "confidence": "partial"
     },
@@ -511,7 +510,7 @@
         { "name": "鋼の皮膚", "effect": "高い防御力とHPを誇る" },
         { "name": "耐荷重", "effect": "行動隊速度が遅い代わりに耐荷重は最も高い" },
         { "name": "進攻防御", "effect": "集落進攻時に防御バフが発動" },
-        { "name": "不屈", "effect": "突撃巨獣の防御力UP", "activeInCurrentBattle": false, "inactiveReason": "今回の戦闘条件では発動しない" }
+        { "name": "不屈", "effect": "突撃巨獣の防御力UP" }
       ],
       "confidence": "partial"
     },
