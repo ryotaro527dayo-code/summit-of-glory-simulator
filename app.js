@@ -1,206 +1,166 @@
-const STORAGE_KEY = "savage-survival-simulator:v2";
+const FAMILY_LABELS = {
+  infantry: "蛮兵",
+  brute: "蛮兵",
+  cavalry: "騎兵",
+  ranged: "射兵",
+  beast: "巨獣",
+};
+
+const FAMILY_ORDER = ["infantry", "cavalry", "ranged", "beast"];
+const NAME_OVERRIDES = {
+  "1:a": "A1 Ratnik",
+  "1:b": "B1 준준",
+  "2:a": "A2 maldw",
+  "2:b": "B2 Altriga",
+  "3:a": "A3 돌돌",
+  "3:b": "B3 킬방원",
+};
+
 const matchTemplate = document.querySelector("#match-template");
 const fighterTemplate = document.querySelector("#fighter-template");
 const matchesEl = document.querySelector("#matches");
 
-const defaultData = [
-  {
-    actualWinner: "b",
-    a: { characterName: "A1 Ratnik", odds: 1.85, tier: 8, soldiers: 120499, deadSoldiers: 120499, kills: 25459, soldierBuff: 0, dinoBuff: 0, dinoPressure: 0, skill: 0, synergy: 0, formationPower: 0, displayPowerBefore: 0, displayPowerAfter: 0, displayPowerDelta: -569555, attackBuff: 108.81, defenseBuff: 96.31, hpBuff: 3.38, damageBuff: 2.75, beastPower: 0 },
-    b: { characterName: "B1 준준", odds: 2.05, tier: 8, soldiers: 175700, deadSoldiers: 25459, kills: 120499, soldierBuff: 0, dinoBuff: 0, dinoPressure: 0, skill: 0, synergy: 0, formationPower: 0, displayPowerBefore: 0, displayPowerAfter: 0, displayPowerDelta: -97680, attackBuff: 197.25, defenseBuff: 190.13, hpBuff: 11.5, damageBuff: 11.63, beastPower: 0 },
-  },
-  {
-    actualWinner: "",
-    a: { characterName: "左 2番手", odds: 1.92, tier: 9, soldiers: 72000, deadSoldiers: 21000, kills: 35000, soldierBuff: 160, dinoBuff: 18, dinoPressure: 6, skill: 15, synergy: 0, formationPower: 0, displayPowerBefore: 0, displayPowerAfter: 0, attackBuff: 0, defenseBuff: 0, hpBuff: 0, damageBuff: 0, beastPower: 0 },
-    b: { characterName: "右 2番手", odds: 1.95, tier: 9, soldiers: 76000, deadSoldiers: 17000, kills: 33000, soldierBuff: 154, dinoBuff: 25, dinoPressure: 4, skill: 12, synergy: 0, formationPower: 0, displayPowerBefore: 0, displayPowerAfter: 0, attackBuff: 0, defenseBuff: 0, hpBuff: 0, damageBuff: 0, beastPower: 0 },
-  },
-  {
-    actualWinner: "",
-    a: { characterName: "左 3番手", odds: 2.1, tier: 7, soldiers: 105000, deadSoldiers: 44000, kills: 46000, soldierBuff: 118, dinoBuff: 15, dinoPressure: 10, skill: 16, synergy: 0, formationPower: 0, displayPowerBefore: 0, displayPowerAfter: 0, attackBuff: 0, defenseBuff: 0, hpBuff: 0, damageBuff: 0, beastPower: 0 },
-    b: { characterName: "右 3番手", odds: 1.78, tier: 8, soldiers: 96000, deadSoldiers: 22000, kills: 41000, soldierBuff: 130, dinoBuff: 22, dinoPressure: 9, skill: 14, synergy: 0, formationPower: 0, displayPowerBefore: 0, displayPowerAfter: 0, attackBuff: 0, defenseBuff: 0, hpBuff: 0, damageBuff: 0, beastPower: 0 },
-  },
-];
+let battleData = null;
+let unitReference = null;
+let unitStats = new Map();
 
-const saved = loadSavedData();
-let state = normalizeState(saved?.state || defaultData);
-
-function normalizeFighter(fighter, fallbackName) {
-  return {
-    characterName: fallbackName,
-    odds: 2,
-    tier: 1,
-    soldiers: 0,
-    deadSoldiers: 0,
-    kills: 0,
-    soldierBuff: 0,
-    dinoBuff: 0,
-    dinoPressure: 0,
-    skill: 0,
-    synergy: 0,
-    formationPower: 0,
-    displayPowerBefore: 0,
-    displayPowerAfter: 0,
-    displayPowerDelta: 0,
-    unitBreakdown: [],
-    attackBuff: 0,
-    defenseBuff: 0,
-    hpBuff: 0,
-    damageBuff: 0,
-    beastPower: 0,
-    ...fighter,
-  };
+function $(selector) {
+  return document.querySelector(selector);
 }
 
-function normalizeState(matches) {
-  return Array.from({ length: 3 }, (_, index) => {
-    const match = matches[index] || {};
-    return {
-      actualWinner: match.actualWinner || "",
-      a: normalizeFighter(match.a, `左 ${index + 1}番手`),
-      b: normalizeFighter(match.b, `右 ${index + 1}番手`),
-    };
-  });
+function formatNumber(value) {
+  return Math.round(Number(value) || 0).toLocaleString("ja-JP");
 }
 
-function loadSavedData() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
+function formatPercent(value) {
+  return `${((Number(value) || 0) * 100).toFixed(1)}%`;
+}
+
+function getControl(id) {
+  return Number($(`#${id}`).value);
+}
+
+function normalizeType(type) {
+  return type === "brute" ? "infantry" : type;
+}
+
+function rowList(side) {
+  return side.unitBreakdown || side.unitBreakdownPartial || [];
+}
+
+function displayName(match, sideKey) {
+  return NAME_OVERRIDES[`${match.slot}:${sideKey}`] || match[sideKey].name || `${sideKey.toUpperCase()}${match.slot}`;
+}
+
+function buildUnitStats(reference) {
+  unitStats = new Map();
+  for (const unit of reference.units || []) {
+    unitStats.set(`${normalizeType(unit.family)}:${unit.tier}`, unit.stats);
   }
 }
 
-function collectControls() {
+function getUnitStat(type, tier) {
+  const stats = unitStats.get(`${normalizeType(type)}:${tier}`);
+  if (stats) return stats;
+  const fallbackPower = Math.max(1, tier || 1);
   return {
-    iterations: document.querySelector("#iterations").value,
-    variance: document.querySelector("#variance").value,
-    lossWeight: document.querySelector("#loss-weight").value,
+    power: fallbackPower,
+    attack: fallbackPower * 7,
+    defense: fallbackPower * 5,
+    hp: fallbackPower * 3,
+    speed: 8,
   };
 }
 
-function restoreControls(controls = {}) {
-  if (controls.iterations) document.querySelector("#iterations").value = controls.iterations;
-  if (controls.variance) document.querySelector("#variance").value = controls.variance;
-  if (controls.lossWeight) document.querySelector("#loss-weight").value = controls.lossWeight;
+function getBuff(side, type) {
+  const buffs = side.warriorStatusBuffs || {};
+  const family = type === "infantry" ? "brute" : type;
+  return buffs[family] || {};
 }
 
-function saveData() {
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify({
-      version: 2,
-      savedAt: new Date().toISOString(),
-      controls: collectControls(),
-      state,
-    }),
-  );
+function buffMultipliers(side, type) {
+  const buff = getBuff(side, type);
+  const attack = 1 + (Number(buff.attackPercent) || 0) / 100;
+  const defense = 1 + (Number(buff.defensePercent) || 0) / 100;
+  const hp = 1 + (Number(buff.hpPercent) || 0) / 100;
+  const damage = 1 + (Number(buff.damagePercent) || 0) / 100;
+  return { attack, defense, hp, damage };
 }
 
-function createFighter(data) {
-  const node = fighterTemplate.content.cloneNode(true);
-
-  Object.entries({
-    characterName: ".character-name",
-    odds: ".odds",
-    tier: ".tier",
-    soldiers: ".soldiers",
-    deadSoldiers: ".dead-soldiers",
-    kills: ".kills",
-    soldierBuff: ".soldier-buff",
-    dinoBuff: ".dino-buff",
-    dinoPressure: ".dino-pressure",
-    skill: ".skill",
-    synergy: ".synergy",
-    formationPower: ".formation-power",
-    displayPowerBefore: ".display-power-before",
-    displayPowerAfter: ".display-power-after",
-    displayPowerDelta: ".display-power-delta",
-    attackBuff: ".attack-buff",
-    defenseBuff: ".defense-buff",
-    hpBuff: ".hp-buff",
-    damageBuff: ".damage-buff",
-    beastPower: ".beast-power",
-  }).forEach(([key, selector]) => {
-    const input = node.querySelector(selector);
-    input.value = data[key] ?? "";
-    input.dataset.key = key;
-    input.addEventListener("input", handleInput);
-  });
-
-  return node;
+function dinosaurScore(side) {
+  return (side.dinosaurs || []).reduce((sum, dino) => {
+    const visible = dino.visibleCombat || {};
+    const combat = dino.combatStats || {};
+    const crossed = Number(visible.crossedSwords) || 0;
+    const claw = Number(visible.claw) || 0;
+    const levelStars = (Number(dino.level) || 0) * Math.max(1, Number(dino.stars) || 1);
+    const limit = Number(combat.warriorLimit) || 0;
+    return sum + crossed + claw * 220 + levelStars * 18 + limit * 0.04;
+  }, 0);
 }
 
-function render() {
-  matchesEl.innerHTML = "";
-  state.forEach((match, index) => {
-    const node = matchTemplate.content.cloneNode(true);
-    const fighterA = node.querySelector(".fighter-a");
-    const fighterB = node.querySelector(".fighter-b");
-    const actualWinner = node.querySelector(".actual-winner");
-    node.querySelector(".match-label").textContent = `MATCH ${index + 1}`;
-    node.querySelector(".match-title").textContent = `${match.a.characterName || "左"} vs ${match.b.characterName || "右"}`;
-    actualWinner.value = match.actualWinner || "";
-    actualWinner.dataset.match = index;
-    actualWinner.addEventListener("change", handleActualWinner);
-    fighterA.dataset.side = "a";
-    fighterA.dataset.match = index;
-    fighterB.dataset.side = "b";
-    fighterB.dataset.match = index;
-    fighterA.append(createFighter(match.a));
-    fighterB.append(createFighter(match.b));
-    matchesEl.append(node);
-  });
-  calculate();
+function summarizeRows(rows) {
+  const byType = new Map();
+  const totals = { soldiers: 0, kills: 0, deaths: 0, wounded: 0, survived: 0 };
+  for (const row of rows) {
+    const type = normalizeType(row.type);
+    const current = byType.get(type) || { soldiers: 0, kills: 0, deaths: 0, survived: 0 };
+    for (const key of Object.keys(totals)) totals[key] += Number(row[key]) || 0;
+    current.soldiers += Number(row.soldiers) || 0;
+    current.kills += Number(row.kills) || 0;
+    current.deaths += Number(row.deaths) || 0;
+    current.survived += Number(row.survived) || 0;
+    byType.set(type, current);
+  }
+  return { byType, totals };
 }
 
-function handleInput(event) {
-  const input = event.target;
-  const fighter = input.closest(".fighter");
-  const matchIndex = Number(fighter.dataset.match);
-  const side = fighter.dataset.side;
-  const key = input.dataset.key;
-  state[matchIndex][side][key] = key === "characterName" ? input.value : Number(input.value || 0);
-  calculate();
-  saveData();
+function sideModel(side) {
+  const rows = rowList(side);
+  let attackBase = 0;
+  let defenseBase = 0;
+  let rawPower = 0;
+
+  for (const row of rows) {
+    const type = normalizeType(row.type);
+    const stats = getUnitStat(type, row.tier);
+    const buffs = buffMultipliers(side, type);
+    const soldiers = Number(row.soldiers) || 0;
+    const attackRole = type === "ranged" ? 1.12 : type === "cavalry" ? 1.08 : type === "beast" ? 1.04 : 1;
+    const frontRole = type === "infantry" ? 1.22 : type === "cavalry" ? 1.04 : type === "beast" ? 1.02 : 0.88;
+    const unitAttack = soldiers * stats.attack * buffs.attack * buffs.damage * attackRole;
+    const unitDefense = soldiers * (stats.defense + stats.hp * 1.8) * buffs.defense * buffs.hp * frontRole;
+    attackBase += unitAttack;
+    defenseBase += unitDefense;
+    rawPower += soldiers * (Number(stats.power) || 1);
+  }
+
+  const dinoWeight = getControl("dino-weight") / 100;
+  const casualtyWeight = getControl("casualty-weight") / 100;
+  const triggerBonus = $("#trigger-skills").checked ? 1.035 : 1;
+  const dino = dinosaurScore(side) * dinoWeight;
+  const killEfficiency = side.soldiers ? side.kills / side.soldiers : 0;
+  const lossRate = side.soldiers ? side.deaths / side.soldiers : 0;
+  const observed = Math.max(0.35, 1 + killEfficiency * 0.22 - lossRate * 0.28 * casualtyWeight);
+  const score = (Math.sqrt(Math.max(1, attackBase) * Math.max(1, defenseBase)) / 1000 + rawPower * 18 + dino * 26) * observed * triggerBonus;
+
+  return {
+    attackBase,
+    defenseBase,
+    rawPower,
+    dino,
+    killEfficiency,
+    lossRate,
+    observed,
+    score,
+    rowSummary: summarizeRows(rows),
+  };
 }
 
-function handleActualWinner(event) {
-  const matchIndex = Number(event.target.dataset.match);
-  state[matchIndex].actualWinner = event.target.value;
-  calculate();
-  saveData();
-}
-
-function getNumber(id) {
-  return Number(document.querySelector(`#${id}`).value);
-}
-
-function powerScore(fighter, soldiers = fighter.soldiers) {
-  const base = Math.max(0, soldiers) * Math.max(1, fighter.tier);
-  const advancedBuff = fighter.attackBuff * 0.35 + fighter.defenseBuff * 0.25 + fighter.hpBuff * 0.2 + fighter.damageBuff * 0.2;
-  const buffMultiplier = 1 + (fighter.soldierBuff + fighter.dinoBuff + fighter.skill + fighter.synergy + advancedBuff - fighter.dinoPressure) / 100;
-  const killBonus = Math.sqrt(Math.max(0, fighter.kills)) * Math.max(1, fighter.tier);
-  const formationBonus = Math.max(0, fighter.formationPower) * 0.08;
-  const beastBonus = Math.max(0, fighter.beastPower) * 4;
-  return Math.max(1, base * Math.max(0.1, buffMultiplier) + killBonus + formationBonus + beastBonus);
-}
-
-function powerBreakdown(fighter) {
-  const soldiers = Math.max(0, fighter.soldiers);
-  const deadSoldiers = Math.min(soldiers, Math.max(0, fighter.deadSoldiers || 0));
-  const aliveSoldiers = Math.max(0, soldiers - deadSoldiers);
-  const estimatedBefore = powerScore(fighter, soldiers);
-  const estimatedCurrent = powerScore(fighter, aliveSoldiers);
-  const displayBefore = Math.max(0, fighter.displayPowerBefore || 0);
-  const displayAfter = Math.max(0, fighter.displayPowerAfter || 0);
-  const displayDelta = Number(fighter.displayPowerDelta || 0);
-  const hasDisplayedRange = displayBefore > 0 || displayAfter > 0;
-  const before = displayBefore || estimatedBefore;
-  const current = hasDisplayedRange ? displayAfter || estimatedCurrent : Math.max(1, estimatedBefore + displayDelta);
-  const drop = Math.max(0, before - current);
-  const dropRate = before > 0 ? drop / before : 0;
-  return { before, current, drop, dropRate, aliveSoldiers, deadSoldiers, estimatedBefore, estimatedCurrent, displayDelta };
+function duelProbability(a, b) {
+  const variance = Math.max(0.05, getControl("variance") / 100);
+  const ratio = Math.log(Math.max(1, a.score) / Math.max(1, b.score));
+  return Math.min(0.985, Math.max(0.015, 1 / (1 + Math.exp(-ratio / variance))));
 }
 
 function randomNormal() {
@@ -211,207 +171,159 @@ function randomNormal() {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 }
 
-function duelProbability(a, b) {
-  const aBreakdown = powerBreakdown(a);
-  const bBreakdown = powerBreakdown(b);
-  const lossWeight = getNumber("loss-weight");
-  const aPower = aBreakdown.current * Math.max(0.15, 1 - aBreakdown.dropRate * lossWeight);
-  const bPower = bBreakdown.current * Math.max(0.15, 1 - bBreakdown.dropRate * lossWeight);
-  const gap = Math.log(aPower / bPower);
-  const variance = getNumber("variance") / 100;
-  const logistic = 1 / (1 + Math.exp(-(gap / Math.max(0.04, variance))));
-  return Math.min(0.97, Math.max(0.03, logistic));
-}
-
-function runSeries(matchProbabilities, iterations) {
-  let teamAWins = 0;
-  let patternA30 = 0;
-  let patternA21 = 0;
-  let patternB30 = 0;
-  let patternB21 = 0;
-  const singleWins = [0, 0, 0];
-
+function runSeries(probabilities, iterations) {
+  const result = { aWins: 0, patterns: { "A 3-0": 0, "A 2-1": 0, "B 3-0": 0, "B 2-1": 0 }, singleWins: [0, 0, 0] };
   for (let i = 0; i < iterations; i += 1) {
     let aScore = 0;
     let bScore = 0;
-    for (let j = 0; j < 3; j += 1) {
-      const noise = randomNormal() * 0.015;
-      const aWins = Math.random() < Math.min(0.99, Math.max(0.01, matchProbabilities[j] + noise));
-      if (aWins) {
+    probabilities.forEach((probability, index) => {
+      const noisy = Math.min(0.99, Math.max(0.01, probability + randomNormal() * 0.012));
+      if (Math.random() < noisy) {
         aScore += 1;
-        singleWins[j] += 1;
+        result.singleWins[index] += 1;
       } else {
         bScore += 1;
       }
-    }
+    });
     if (aScore > bScore) {
-      teamAWins += 1;
-      if (aScore === 3) patternA30 += 1;
-      else patternA21 += 1;
-    } else if (bScore === 3) {
-      patternB30 += 1;
+      result.aWins += 1;
+      result.patterns[aScore === 3 ? "A 3-0" : "A 2-1"] += 1;
     } else {
-      patternB21 += 1;
+      result.patterns[bScore === 3 ? "B 3-0" : "B 2-1"] += 1;
     }
   }
-
-  return { teamAWins, patternA30, patternA21, patternB30, patternB21, singleWins };
+  return result;
 }
 
-function summarizeActualResults(probabilities) {
-  const filled = state.filter((match) => match.actualWinner).length;
-  const aWins = state.filter((match) => match.actualWinner === "a").length;
-  const bWins = state.filter((match) => match.actualWinner === "b").length;
-  const hits = state.filter((match, index) => {
-    if (!match.actualWinner) return false;
+function setText(selector, value) {
+  const el = typeof selector === "string" ? $(selector) : selector;
+  if (el) el.textContent = value;
+}
+
+function renderFighter(container, match, sideKey, model) {
+  const side = match[sideKey];
+  const node = fighterTemplate.content.cloneNode(true);
+  setText(node.querySelector(".side-label"), sideKey === "a" ? "A側" : "B側");
+  setText(node.querySelector(".fighter-name"), displayName(match, sideKey));
+  setText(node.querySelector(".score"), formatNumber(model.score));
+  setText(node.querySelector(".soldiers"), formatNumber(side.soldiers));
+  setText(node.querySelector(".kills"), formatNumber(side.kills));
+  setText(node.querySelector(".deaths"), formatNumber(side.deaths));
+  setText(node.querySelector(".survived"), formatNumber(side.survived));
+  setText(node.querySelector(".attack-score"), formatNumber(model.attackBase / 1000));
+  setText(node.querySelector(".defense-score"), formatNumber(model.defenseBase / 1000));
+  setText(node.querySelector(".dino-score"), formatNumber(model.dino));
+  setText(node.querySelector(".loss-rate"), formatPercent(model.lossRate));
+
+  const bars = node.querySelector(".unit-bars");
+  const maxSoldiers = Math.max(...Array.from(model.rowSummary.byType.values()).map((value) => value.soldiers), 1);
+  for (const type of FAMILY_ORDER) {
+    const data = model.rowSummary.byType.get(type);
+    if (!data) continue;
+    const item = document.createElement("div");
+    item.className = "unit-bar";
+    item.innerHTML = `
+      <span>${FAMILY_LABELS[type]}</span>
+      <div class="bar-track"><i class="bar-${type}" style="width:${Math.max(3, (data.soldiers / maxSoldiers) * 100)}%"></i></div>
+      <strong>${formatNumber(data.soldiers)}</strong>
+    `;
+    bars.append(item);
+  }
+  container.append(node);
+}
+
+function predictionReason(aModel, bModel) {
+  const attackGap = aModel.attackBase / Math.max(1, bModel.attackBase);
+  const defenseGap = aModel.defenseBase / Math.max(1, bModel.defenseBase);
+  const dinoGap = aModel.dino - bModel.dino;
+  const parts = [];
+  parts.push(attackGap >= 1 ? `A攻撃 ${attackGap.toFixed(2)}倍` : `B攻撃 ${(1 / attackGap).toFixed(2)}倍`);
+  parts.push(defenseGap >= 1 ? `A耐久 ${defenseGap.toFixed(2)}倍` : `B耐久 ${(1 / defenseGap).toFixed(2)}倍`);
+  if (Math.abs(dinoGap) > 500) parts.push(dinoGap > 0 ? "A恐竜優勢" : "B恐竜優勢");
+  return parts.join(" / ");
+}
+
+function render() {
+  if (!battleData || !unitReference) return;
+  matchesEl.innerHTML = "";
+  const iterations = getControl("iterations");
+  const probabilities = [];
+  const perMatchModels = [];
+
+  battleData.matches.forEach((match) => {
+    const aModel = sideModel(match.a);
+    const bModel = sideModel(match.b);
+    const probability = duelProbability(aModel, bModel);
+    probabilities.push(probability);
+    perMatchModels.push({ aModel, bModel, probability });
+  });
+
+  const series = runSeries(probabilities, iterations);
+  const aSeries = series.aWins / iterations;
+  const bSeries = 1 - aSeries;
+  const patterns = Object.entries(series.patterns).sort((a, b) => b[1] - a[1]);
+  const hits = battleData.matches.filter((match, index) => {
     const predicted = probabilities[index] >= 0.5 ? "a" : "b";
     return predicted === match.actualWinner;
   }).length;
 
-  return { filled, aWins, bWins, hits };
-}
+  setText("#iterations-value", iterations.toLocaleString("ja-JP"));
+  setText("#variance-value", getControl("variance").toString());
+  setText("#casualty-value", `${getControl("casualty-weight")}%`);
+  setText("#dino-value", `${getControl("dino-weight")}%`);
+  setText("#team-a-series", formatPercent(aSeries));
+  setText("#team-b-series", formatPercent(bSeries));
+  setText("#team-a-pattern", `単戦平均: ${formatPercent(probabilities.reduce((a, b) => a + b, 0) / probabilities.length)}`);
+  setText("#team-b-pattern", `単戦平均: ${formatPercent(1 - probabilities.reduce((a, b) => a + b, 0) / probabilities.length)}`);
+  $("#team-a-meter").style.width = `${aSeries * 100}%`;
+  $("#team-b-meter").style.width = `${bSeries * 100}%`;
+  setText("#recommended-side", aSeries >= bSeries ? "A側" : "B側");
+  setText("#edge-rate", formatPercent(Math.abs(aSeries - bSeries)));
+  setText("#model-accuracy", `${hits}/${battleData.matches.length}`);
+  setText("#series-pattern", `${patterns[0][0]} ${formatPercent(patterns[0][1] / iterations)}`);
+  setText("#confidence", Math.abs(aSeries - bSeries) > 0.2 ? "差は大きめ" : "接戦寄り");
+  setText("#data-status", `${battleData.matches.length}戦`);
+  setText("#data-note", "battle-01.json と unit-reference.json");
 
-function formatPercent(value) {
-  return `${(value * 100).toFixed(1)}%`;
-}
-
-function formatNumber(value) {
-  return Math.round(value).toLocaleString("ja-JP");
-}
-
-function expectedValue(probability, odds) {
-  return probability * odds - 1;
-}
-
-function calculate() {
-  const iterations = getNumber("iterations");
-  document.querySelector("#run-count").textContent = iterations.toLocaleString("ja-JP");
-
-  const probabilities = state.map((match) => duelProbability(match.a, match.b));
-  const result = runSeries(probabilities, iterations);
-  const actual = summarizeActualResults(probabilities);
-  const aSeries = result.teamAWins / iterations;
-  const bSeries = 1 - aSeries;
-  const aOdds = state.reduce((sum, match) => sum + Number(match.a.odds || 1), 0) / 3;
-  const bOdds = state.reduce((sum, match) => sum + Number(match.b.odds || 1), 0) / 3;
-  const aEv = expectedValue(aSeries, aOdds);
-  const bEv = expectedValue(bSeries, bOdds);
-
-  document.querySelector("#team-a-series").textContent = formatPercent(aSeries);
-  document.querySelector("#team-b-series").textContent = formatPercent(bSeries);
-  document.querySelector("#team-a-meter").style.width = `${aSeries * 100}%`;
-  document.querySelector("#team-b-meter").style.width = `${bSeries * 100}%`;
-  document.querySelector("#team-a-ev").textContent = `期待値: ${aEv >= 0 ? "+" : ""}${aEv.toFixed(3)}`;
-  document.querySelector("#team-b-ev").textContent = `期待値: ${bEv >= 0 ? "+" : ""}${bEv.toFixed(3)}`;
-
-  const edge = Math.abs(aSeries - bSeries);
-  const recommendation = aEv === bEv ? "様子見" : aEv > bEv ? "左チーム" : "右チーム";
-  document.querySelector("#recommended-side").textContent = recommendation;
-  document.querySelector("#edge-rate").textContent = formatPercent(edge);
-  document.querySelector("#confidence").textContent = edge > 0.18 ? "優位差大" : edge > 0.08 ? "優位差あり" : "接戦";
-
-  const patterns = [
-    ["左 3-0", result.patternA30],
-    ["左 2-1", result.patternA21],
-    ["右 3-0", result.patternB30],
-    ["右 2-1", result.patternB21],
-  ].sort((a, b) => b[1] - a[1]);
-  document.querySelector("#series-pattern").textContent = `${patterns[0][0]} ${formatPercent(patterns[0][1] / iterations)}`;
-
-  document.querySelector("#actual-result").textContent = actual.filled ? `左 ${actual.aWins} - 右 ${actual.bWins}` : "未入力";
-  document.querySelector("#model-accuracy").textContent = actual.filled ? `予測一致 ${actual.hits}/${actual.filled}` : "実際の勝者を選択";
-
-  document.querySelectorAll(".match-card").forEach((card, index) => {
-    const match = state[index];
-    const aPower = powerBreakdown(match.a);
-    const bPower = powerBreakdown(match.b);
-    const winrate = result.singleWins[index] / iterations;
-    const predictedWinner = probabilities[index] >= 0.5 ? "a" : "b";
-    const predictionCheck = card.querySelector(".prediction-check");
-    card.querySelector(".match-title").textContent = `${match.a.characterName || "左"} vs ${match.b.characterName || "右"}`;
-    card.querySelector(".match-winrate").textContent = `左 ${formatPercent(winrate)}`;
-    card.querySelector(".fighter-a .power-before").textContent = formatNumber(aPower.before);
-    card.querySelector(".fighter-a .power-score").textContent = formatNumber(aPower.current);
-    card.querySelector(".fighter-a .power-drop").textContent = `-${formatPercent(aPower.dropRate)}`;
-    card.querySelector(".fighter-a .alive-soldiers").textContent = formatNumber(aPower.aliveSoldiers);
-    card.querySelector(".fighter-b .power-before").textContent = formatNumber(bPower.before);
-    card.querySelector(".fighter-b .power-score").textContent = formatNumber(bPower.current);
-    card.querySelector(".fighter-b .power-drop").textContent = `-${formatPercent(bPower.dropRate)}`;
-    card.querySelector(".fighter-b .alive-soldiers").textContent = formatNumber(bPower.aliveSoldiers);
-
-    predictionCheck.classList.remove("is-hit", "is-miss");
-    if (!match.actualWinner) {
-      predictionCheck.textContent = `予測: ${predictedWinner === "a" ? "左" : "右"}`;
-    } else if (match.actualWinner === predictedWinner) {
-      predictionCheck.textContent = "予測一致";
-      predictionCheck.classList.add("is-hit");
-    } else {
-      predictionCheck.textContent = `不一致: 予測は${predictedWinner === "a" ? "左" : "右"}`;
-      predictionCheck.classList.add("is-miss");
-    }
+  battleData.matches.forEach((match, index) => {
+    const node = matchTemplate.content.cloneNode(true);
+    const { aModel, bModel, probability } = perMatchModels[index];
+    const predicted = probability >= 0.5 ? "a" : "b";
+    setText(node.querySelector(".match-label"), `MATCH ${match.slot}`);
+    setText(node.querySelector(".match-title"), `${displayName(match, "a")} vs ${displayName(match, "b")}`);
+    setText(node.querySelector(".match-winrate"), `A ${formatPercent(probability)}`);
+    renderFighter(node.querySelector(".fighter-a"), match, "a", aModel);
+    renderFighter(node.querySelector(".fighter-b"), match, "b", bModel);
+    setText(node.querySelector(".actual-winner"), match.actualWinner === "a" ? "A側" : "B側");
+    const check = node.querySelector(".prediction-check");
+    const isHit = predicted === match.actualWinner;
+    check.classList.add(isHit ? "prediction-hit" : "prediction-miss");
+    setText(check, isHit ? `一致 (${predicted.toUpperCase()}側)` : `不一致: 予測は${predicted.toUpperCase()}側`);
+    setText(node.querySelector(".reason"), predictionReason(aModel, bModel));
+    matchesEl.append(node);
   });
 }
 
-function emptyFighter(name) {
-  return normalizeFighter({}, name);
+async function loadData() {
+  try {
+    const [battleResponse, unitResponse] = await Promise.all([
+      fetch("./samples/battle-01.json"),
+      fetch("./samples/unit-reference.json"),
+    ]);
+    battleData = await battleResponse.json();
+    unitReference = await unitResponse.json();
+    buildUnitStats(unitReference);
+    render();
+  } catch (error) {
+    setText("#data-status", "未読込");
+    setText("#data-note", "ローカルサーバー経由で開いてください");
+    matchesEl.innerHTML = `<article class="match-card"><h2>データを読み込めませんでした</h2><p class="lead">この画面は samples のJSONを読み込みます。フォルダでローカルサーバーを起動してから開くと動きます。</p></article>`;
+  }
 }
 
-function handleControlInput() {
-  calculate();
-  saveData();
-}
-
-function exportData() {
-  const payload = JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), controls: collectControls(), state }, null, 2);
-  const blob = new Blob([payload], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `savage-survival-${new Date().toISOString().slice(0, 10)}.json`;
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
-function importData(file) {
-  const reader = new FileReader();
-  reader.addEventListener("load", () => {
-    try {
-      const payload = JSON.parse(reader.result);
-      state = normalizeState(payload.state || payload);
-      restoreControls(payload.controls);
-      saveData();
-      render();
-    } catch {
-      alert("JSONを読み込めませんでした。");
-    }
-  });
-  reader.readAsText(file);
-}
-
-document.querySelector("#iterations").addEventListener("input", handleControlInput);
-document.querySelector("#variance").addEventListener("input", handleControlInput);
-document.querySelector("#loss-weight").addEventListener("input", handleControlInput);
-document.querySelector("#sample-data").addEventListener("click", () => {
-  state = normalizeState(defaultData);
-  saveData();
-  render();
-});
-document.querySelector("#reset-data").addEventListener("click", () => {
-  state = Array.from({ length: 3 }, (_, index) => ({
-    actualWinner: "",
-    a: emptyFighter(`左 ${index + 1}番手`),
-    b: emptyFighter(`右 ${index + 1}番手`),
-  }));
-  saveData();
-  render();
-});
-document.querySelector("#export-data").addEventListener("click", exportData);
-document.querySelector("#import-data").addEventListener("click", () => document.querySelector("#import-file").click());
-document.querySelector("#import-file").addEventListener("change", (event) => {
-  const [file] = event.target.files;
-  if (file) importData(file);
-  event.target.value = "";
+["iterations", "variance", "casualty-weight", "dino-weight", "trigger-skills"].forEach((id) => {
+  $(`#${id}`).addEventListener("input", render);
+  $(`#${id}`).addEventListener("change", render);
 });
 
-restoreControls(saved?.controls);
-render();
+loadData();

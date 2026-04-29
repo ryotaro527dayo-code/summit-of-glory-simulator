@@ -3,19 +3,22 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>サベージサバイバル 3v3勝敗シミュレーター</title>
+    <title>戦闘シミュレーター</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <main class="shell">
       <section class="topbar" aria-labelledby="app-title">
         <div>
-          <p class="eyebrow">Savage Survival Simulator</p>
-          <h1 id="app-title">3対3 勝敗予想</h1>
+          <p class="eyebrow">Battle Calibration Simulator</p>
+          <h1 id="app-title">戦闘シミュレーター</h1>
+          <p class="lead">
+            兵種別内訳、兵士バフ、恐竜の表示戦力、実測損耗を使って、3戦の勝敗を近似します。
+          </p>
         </div>
         <div class="summary-strip" aria-live="polite">
           <div>
-            <span>推奨</span>
+            <span>推定勝者</span>
             <strong id="recommended-side">計算中</strong>
           </div>
           <div>
@@ -23,65 +26,72 @@
             <strong id="edge-rate">0.0%</strong>
           </div>
           <div>
-            <span>試行数</span>
-            <strong id="run-count">12,000</strong>
+            <span>実測一致</span>
+            <strong id="model-accuracy">--</strong>
           </div>
         </div>
       </section>
 
-      <section class="control-band">
+      <section class="control-band" aria-label="計算条件">
         <label>
-          シミュレーション試行数
-          <input id="iterations" type="range" min="2000" max="50000" step="1000" value="12000" />
+          シミュレーション回数
+          <input id="iterations" type="range" min="2000" max="60000" step="1000" value="16000" />
+          <output id="iterations-value">16,000</output>
         </label>
         <label>
-          乱数の強さ
-          <input id="variance" type="range" min="4" max="28" step="1" value="14" />
+          乱数幅
+          <input id="variance" type="range" min="5" max="35" step="1" value="16" />
+          <output id="variance-value">16</output>
         </label>
         <label>
-          パワー変動の重み
-          <input id="loss-weight" type="range" min="0" max="4" step="0.1" value="1.6" />
+          実測損耗の重み
+          <input id="casualty-weight" type="range" min="0" max="100" step="5" value="55" />
+          <output id="casualty-value">55%</output>
         </label>
-        <button id="sample-data" type="button">サンプル入力</button>
-        <button id="reset-data" type="button">リセット</button>
-        <button id="export-data" type="button">書き出し</button>
-        <button id="import-data" type="button">読み込み</button>
-        <input id="import-file" class="visually-hidden" type="file" accept="application/json,.json" />
+        <label>
+          恐竜戦力の重み
+          <input id="dino-weight" type="range" min="0" max="160" step="5" value="80" />
+          <output id="dino-value">80%</output>
+        </label>
+        <label class="toggle">
+          <input id="trigger-skills" type="checkbox" />
+          今回発動しない扱いのスキルを補正に入れる
+        </label>
       </section>
 
       <section class="outcome-grid">
         <article class="outcome-panel team-a">
-          <span>左チーム</span>
+          <span>A側 3戦勝利率</span>
           <strong id="team-a-series">0.0%</strong>
           <div class="meter"><i id="team-a-meter"></i></div>
-          <p id="team-a-ev">期待値: 0.00</p>
+          <p id="team-a-pattern">--</p>
         </article>
         <article class="outcome-panel team-b">
-          <span>右チーム</span>
+          <span>B側 3戦勝利率</span>
           <strong id="team-b-series">0.0%</strong>
           <div class="meter"><i id="team-b-meter"></i></div>
-          <p id="team-b-ev">期待値: 0.00</p>
+          <p id="team-b-pattern">--</p>
         </article>
         <article class="outcome-panel compact">
-          <span>決着パターン</span>
+          <span>最頻スコア</span>
           <strong id="series-pattern">--</strong>
-          <p id="confidence">入力待ち</p>
+          <p id="confidence">計算待ち</p>
         </article>
         <article class="outcome-panel compact">
-          <span>実戦照合</span>
-          <strong id="actual-result">未入力</strong>
-          <p id="model-accuracy">実際の勝者を選択</p>
+          <span>読み込みデータ</span>
+          <strong id="data-status">--</strong>
+          <p id="data-note">samples から読み込みます</p>
         </article>
       </section>
 
-      <section class="match-list" id="matches" aria-label="3試合の入力"></section>
+      <section id="matches" class="match-list" aria-label="戦闘別の推定"></section>
 
       <section class="model-notes">
-        <h2>モデルの考え方</h2>
+        <h2>今のモデルでできること</h2>
         <p>
-          兵士数、実死亡兵士数、ティア、バフ、恐竜補正、撃破数、キャラクタースキルから戦闘前パワーと現在パワーを作ります。
-          スクショで表示パワーの戦闘前後が読める場合は、その実測変動を優先して各1対1の勝率を計算し、3戦全体の勝敗も再現します。
-          実戦結果を見ながら、パワー変動の重みを調整してください。
+          これは確定式ではなく、実測レポートで校正する近似モデルです。兵士ステータスとバフから基礎攻撃・基礎耐久を作り、
+          恐竜の表示戦力を加え、最後に実際の死亡率と撃破効率をどれくらい信用するかをスライダーで調整します。
+          追加レポートが増えるほど、兵種ごとの配置順やスキル発動差の係数を絞り込めます。
         </p>
       </section>
     </main>
@@ -94,131 +104,50 @@
             <h2 class="match-title"></h2>
           </div>
           <div class="match-result">
-            <span>勝率</span>
+            <span>推定</span>
             <strong class="match-winrate"></strong>
           </div>
         </header>
-        <div class="actual-row">
-          <label>
-            実際の勝者
-            <select class="actual-winner">
-              <option value="">未入力</option>
-              <option value="a">左</option>
-              <option value="b">右</option>
-            </select>
-          </label>
-          <strong class="prediction-check">照合待ち</strong>
-        </div>
         <div class="duel-grid">
           <section class="fighter fighter-a"></section>
           <section class="fighter fighter-b"></section>
+        </div>
+        <div class="explain-grid">
+          <div>
+            <span>実測勝者</span>
+            <strong class="actual-winner"></strong>
+          </div>
+          <div>
+            <span>予測判定</span>
+            <strong class="prediction-check"></strong>
+          </div>
+          <div>
+            <span>主な差</span>
+            <strong class="reason"></strong>
+          </div>
         </div>
       </article>
     </template>
 
     <template id="fighter-template">
       <div class="fighter-head">
-        <label>
-          キャラクター名
-          <input class="character-name" type="text" />
-        </label>
-        <label>
-          投資倍率
-          <input class="odds" type="number" min="1" max="20" step="0.01" />
-        </label>
+        <div>
+          <span class="side-label"></span>
+          <h3 class="fighter-name"></h3>
+        </div>
+        <strong class="score"></strong>
       </div>
-      <div class="field-grid">
-        <label>
-          兵士ティア
-          <input class="tier" type="number" min="1" max="12" step="1" />
-        </label>
-        <label>
-          兵士数
-          <input class="soldiers" type="number" min="0" step="1" />
-        </label>
-        <label>
-          実死亡兵士数
-          <input class="dead-soldiers" type="number" min="0" step="1" />
-        </label>
-        <label>
-          撃破兵士数
-          <input class="kills" type="number" min="0" step="1" />
-        </label>
-        <label>
-          兵士バフ %
-          <input class="soldier-buff" type="number" step="0.1" />
-        </label>
-        <label>
-          恐竜バフ %
-          <input class="dino-buff" type="number" step="0.1" />
-        </label>
-        <label>
-          恐竜妨害 %
-          <input class="dino-pressure" type="number" step="0.1" />
-        </label>
-        <label>
-          スキル補正 %
-          <input class="skill" type="number" step="0.1" />
-        </label>
-        <label>
-          相性補正 %
-          <input class="synergy" type="number" step="0.1" />
-        </label>
-        <label>
-          キャラ総戦力
-          <input class="formation-power" type="number" min="0" step="1" />
-        </label>
-        <label>
-          表示パワー 戦闘前
-          <input class="display-power-before" type="number" min="0" step="1" />
-        </label>
-        <label>
-          表示パワー 戦闘後
-          <input class="display-power-after" type="number" min="0" step="1" />
-        </label>
-        <label>
-          表示パワー変動
-          <input class="display-power-delta" type="number" step="1" />
-        </label>
-        <label>
-          攻撃平均 %
-          <input class="attack-buff" type="number" step="0.1" />
-        </label>
-        <label>
-          防御平均 %
-          <input class="defense-buff" type="number" step="0.1" />
-        </label>
-        <label>
-          HP平均 %
-          <input class="hp-buff" type="number" step="0.1" />
-        </label>
-        <label>
-          ダメージ平均 %
-          <input class="damage-buff" type="number" step="0.1" />
-        </label>
-        <label>
-          恐竜戦力
-          <input class="beast-power" type="number" min="0" step="1" />
-        </label>
+      <div class="stat-grid">
+        <div><span>兵数</span><strong class="soldiers"></strong></div>
+        <div><span>撃破</span><strong class="kills"></strong></div>
+        <div><span>死亡</span><strong class="deaths"></strong></div>
+        <div><span>生存</span><strong class="survived"></strong></div>
+        <div><span>基礎攻撃</span><strong class="attack-score"></strong></div>
+        <div><span>基礎耐久</span><strong class="defense-score"></strong></div>
+        <div><span>恐竜補正</span><strong class="dino-score"></strong></div>
+        <div><span>損耗率</span><strong class="loss-rate"></strong></div>
       </div>
-      <div class="power-metrics">
-        <div>
-          <span>採用パワー 戦闘前</span>
-          <strong class="power-before">0</strong>
-        </div>
-        <div>
-          <span>採用パワー 戦闘後</span>
-          <strong class="power-score">0</strong>
-        </div>
-        <div>
-          <span>戦闘後変動</span>
-          <strong class="power-drop">0.0%</strong>
-        </div>
-        <div>
-          <span>生存兵士数</span>
-          <strong class="alive-soldiers">0</strong>
-        </div>
-      </div>
+      <div class="unit-bars"></div>
     </template>
 
     <script src="./app.js"></script>
