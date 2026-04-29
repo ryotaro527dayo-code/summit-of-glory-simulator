@@ -6,7 +6,14 @@
     "First side detail is A1 Ratnik. Unit type labels are inferred from icons and may need correction if the game uses different names.",
     "The visible detail table totals match the aggregate report: soldiers 120499, kills 25459, deaths 120499.",
     "B1 detail rows were added from follow-up screenshots. B1 row totals match the aggregate report: soldiers 175700, kills 120499, deaths 25459, survived 150241.",
-    "A1 and B1 dinosaur stats/skills were added from ScreenRecording_04-28-2026 18-35-57_1.MP4. Long skill descriptions were checked against the scrolled video frames."
+    "A1 and B1 dinosaur stats/skills were added from ScreenRecording_04-28-2026 18-35-57_1.MP4. Long skill descriptions were checked against the scrolled video frames.",
+    "For this battle, the listed inactive skill effects should be treated as not triggered, even when the unit has the skill."
+  ],
+  "inactiveSkillEffects": [
+    { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃", "reason": "今回の戦闘条件では発動しない" },
+    { "name": "乱れ矢", "effect": "突進時に一定の確率で1列目の敵を同時に攻撃", "reason": "今回の戦闘条件では発動しない" },
+    { "name": "貫通", "effect": "一定の確率で複数列の目標を攻撃", "reason": "今回の戦闘条件では発動しない" },
+    { "name": "不屈", "effect": "突撃巨獣の防御力UP", "reason": "今回の戦闘条件では発動しない" }
   ],
   "matches": [
     {
