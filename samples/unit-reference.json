@@ -3,7 +3,7 @@
   "source": "user videos",
   "notes": [
     "Reference data for unit/Tier stats and skills extracted from the four training-ground videos.",
-    "All 40 unit tiers have numeric stats. Entries marked partial contain at least one skill effect or lower stat inferred from tier pattern rather than directly read from a detail panel."
+    "All 40 unit tiers have numeric stats and skill effect text. Entries marked partial contain at least one lower stat inferred from tier pattern rather than directly read from a detail panel."
   ],
   "sources": [
     {
@@ -326,7 +326,7 @@
         { "name": "強化", "effect": "攻撃力が大幅UP" },
         { "name": "射術", "effect": "射程が中程度UP" },
         { "name": "防御", "effect": "集落防衛時に攻撃バフが発動" },
-        { "name": "貫通", "effect": "動画内ではスキル名のみ確認" }
+        { "name": "貫通", "effect": "一定の確率で複数列の目標を攻撃" }
       ],
       "confidence": "partial"
     },
@@ -363,7 +363,7 @@
         { "name": "強化", "effect": "攻撃力が大幅UP" },
         { "name": "射術", "effect": "射程が中程度UP" },
         { "name": "防御", "effect": "集落防衛時に攻撃バフが発動" },
-        { "name": "貫通", "effect": "動画内ではスキル名のみ確認" }
+        { "name": "貫通", "effect": "一定の確率で複数列の目標を攻撃" }
       ],
       "confidence": "partial"
     },
@@ -388,7 +388,7 @@
         { "name": "強化", "effect": "攻撃力が大幅UP" },
         { "name": "射術", "effect": "射程が中程度UP" },
         { "name": "防御", "effect": "集落防衛時に攻撃バフが発動" },
-        { "name": "貫通", "effect": "動画内ではスキル名のみ確認" }
+        { "name": "貫通", "effect": "一定の確率で複数列の目標を攻撃" }
       ],
       "confidence": "partial"
     },
@@ -510,7 +510,7 @@
         { "name": "鋼の皮膚", "effect": "高い防御力とHPを誇る" },
         { "name": "耐荷重", "effect": "行動隊速度が遅い代わりに耐荷重は最も高い" },
         { "name": "進攻防御", "effect": "集落進攻時に防御バフが発動" },
-        { "name": "不屈", "effect": "動画内ではスキル名のみ確認" }
+        { "name": "不屈", "effect": "突撃巨獣の防御力UP" }
       ],
       "confidence": "partial"
     },

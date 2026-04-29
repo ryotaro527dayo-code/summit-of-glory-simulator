@@ -93,3 +93,4 @@ One complete battle set is enough to start. More samples will improve model cali
 - Selector consistency check found no missing required IDs/classes after the continuation patch.
 - Playwright was not available in this environment.
 - Chrome/Edge headless screenshot commands exited successfully but did not emit screenshot files, so visual verification still needs a normal browser check.
+- Revisited the unit videos after the user confirmed the full skill effects were visible while scrolling. Filled the remaining skill-effect placeholders: 射兵の「貫通」は「一定の確率で複数列の目標を攻撃」、巨獣の「不屈」は「突撃巨獣の防御力UP」。
