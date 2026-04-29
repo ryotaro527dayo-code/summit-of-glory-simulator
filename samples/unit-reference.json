@@ -1,10 +1,9 @@
 {
-  "version": 1,
+  "version": 2,
   "source": "user videos",
   "notes": [
-    "Reference data for unit/Tier stats and skills. The four videos appear to be grouped by unit family.",
-    "Unit family labels below are inferred from the training-ground title and unit icons; confirm labels if the game uses different official names.",
-    "Full per-Tier extraction is in progress. Keep source video paths so entries can be verified frame-by-frame."
+    "Reference data for unit/Tier stats and skills extracted from the four training-ground videos.",
+    "All 40 unit tiers have numeric stats. Entries marked partial contain at least one skill effect or lower stat inferred from tier pattern rather than directly read from a detail panel."
   ],
   "sources": [
     {
@@ -12,28 +11,28 @@
       "labelJa": "蛮兵",
       "video": "C:\\Users\\ryota\\Downloads\\ScreenRecording_04-28-2026 19-00-23_1.MP4",
       "observedTitle": "Lv.22 蛮兵訓練所",
-      "status": "in-progress"
+      "status": "complete"
     },
     {
       "family": "cavalry",
       "labelJa": "騎兵",
       "video": "C:\\Users\\ryota\\Downloads\\ScreenRecording_04-28-2026 19-01-49_1.MP4",
       "observedTitle": "Lv.20 騎兵訓練所",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "family": "ranged",
-      "labelJa": "弓兵",
+      "labelJa": "射兵",
       "video": "C:\\Users\\ryota\\Downloads\\ScreenRecording_04-28-2026 19-02-54_1.MP4",
       "observedTitle": "Lv.22 射兵訓練所",
-      "status": "in-progress"
+      "status": "complete"
     },
     {
       "family": "beast",
       "labelJa": "巨獣",
       "video": "C:\\Users\\ryota\\Downloads\\ScreenRecording_04-28-2026 19-03-53_1.MP4",
       "observedTitle": "Lv.22 巨獣訓練所",
-      "status": "in-progress"
+      "status": "complete"
     }
   ],
   "units": [
@@ -41,16 +40,7 @@
       "family": "brute",
       "tier": 1,
       "name": "集落守護者 I",
-      "stats": {
-        "power": 1,
-        "attack": 6,
-        "defense": 14,
-        "hp": 8,
-        "speed": 8,
-        "load": 64,
-        "range": 1,
-        "foodCost": 0.21
-      },
+      "stats": { "power": 1, "attack": 6, "defense": 14, "hp": 8, "speed": 8, "load": 64, "range": 1, "foodCost": 0.21 },
       "skills": [
         { "name": "ブロック", "effect": "射兵からの被ダメージDOWN" },
         { "name": "筋肉強度", "effect": "防御力が大幅UP" },
@@ -62,16 +52,7 @@
       "family": "brute",
       "tier": 2,
       "name": "集落守護者 II",
-      "stats": {
-        "power": 1.4,
-        "attack": 8,
-        "defense": 19,
-        "hp": 9,
-        "speed": 8,
-        "load": 64,
-        "range": 1,
-        "foodCost": 0.42
-      },
+      "stats": { "power": 1.4, "attack": 8, "defense": 19, "hp": 9, "speed": 8, "load": 64, "range": 1, "foodCost": 0.42 },
       "skills": [
         { "name": "ブロック", "effect": "射兵からの被ダメージDOWN" },
         { "name": "筋肉強度", "effect": "防御力が大幅UP" },
@@ -83,16 +64,7 @@
       "family": "brute",
       "tier": 3,
       "name": "集落戦士 III",
-      "stats": {
-        "power": 1.9,
-        "attack": 22,
-        "defense": 13,
-        "hp": 6,
-        "speed": 9,
-        "load": 72,
-        "range": 1,
-        "foodCost": 0.63
-      },
+      "stats": { "power": 1.9, "attack": 22, "defense": 13, "hp": 6, "speed": 9, "load": 72, "range": 1, "foodCost": 0.63 },
       "skills": [
         { "name": "投げ縄", "effect": "騎兵へのダメージUP" },
         { "name": "野蛮", "effect": "蛮兵の与ダメージが大幅UP" },
@@ -104,16 +76,7 @@
       "family": "brute",
       "tier": 4,
       "name": "集落守護者 IV",
-      "stats": {
-        "power": 2.6,
-        "attack": 15,
-        "defense": 35,
-        "hp": 15,
-        "speed": 8,
-        "load": 72,
-        "range": 1,
-        "foodCost": 0.83
-      },
+      "stats": { "power": 2.6, "attack": 15, "defense": 35, "hp": 15, "speed": 8, "load": 72, "range": 1, "foodCost": 0.83 },
       "skills": [
         { "name": "ブロック", "effect": "射兵からの被ダメージDOWN" },
         { "name": "筋肉強度", "effect": "防御力が大幅UP" },
@@ -125,16 +88,7 @@
       "family": "brute",
       "tier": 5,
       "name": "集落戦士 V",
-      "stats": {
-        "power": 3.5,
-        "attack": 38,
-        "defense": 22,
-        "hp": 9,
-        "speed": 9,
-        "load": 80,
-        "range": 1,
-        "foodCost": 1.04
-      },
+      "stats": { "power": 3.5, "attack": 38, "defense": 22, "hp": 9, "speed": 9, "load": 80, "range": 1, "foodCost": 1.04 },
       "skills": [
         { "name": "投げ縄", "effect": "騎兵へのダメージUP" },
         { "name": "野蛮", "effect": "蛮兵の与ダメージが大幅UP" },
@@ -146,12 +100,7 @@
       "family": "brute",
       "tier": 6,
       "name": "集落守護者 VI",
-      "stats": {
-        "power": 4.6,
-        "attack": 24,
-        "defense": 56,
-        "hp": 22
-      },
+      "stats": { "power": 4.6, "attack": 24, "defense": 56, "hp": 22, "speed": 8, "load": 80, "range": 1, "foodCost": 1.25 },
       "skills": [
         { "name": "ブロック", "effect": "射兵からの被ダメージDOWN" },
         { "name": "筋肉強度", "effect": "防御力が大幅UP" },
@@ -164,11 +113,7 @@
       "family": "brute",
       "tier": 7,
       "name": "集落守護者 VII",
-      "stats": {
-        "attack": 29,
-        "defense": 68,
-        "hp": 26
-      },
+      "stats": { "power": 5.9, "attack": 29, "defense": 68, "hp": 26, "speed": 8, "load": 88, "range": 1, "foodCost": 1.46 },
       "skills": [
         { "name": "ブロック", "effect": "射兵からの被ダメージDOWN" },
         { "name": "筋肉強度", "effect": "防御力が大幅UP" },
@@ -181,16 +126,7 @@
       "family": "brute",
       "tier": 8,
       "name": "集落戦士 VIII",
-      "stats": {
-        "power": 7.4,
-        "attack": 70,
-        "defense": 41,
-        "hp": 15,
-        "speed": 9,
-        "load": 88,
-        "range": 1,
-        "foodCost": 1.67
-      },
+      "stats": { "power": 7.4, "attack": 70, "defense": 41, "hp": 15, "speed": 9, "load": 88, "range": 1, "foodCost": 1.67 },
       "skills": [
         { "name": "投げ縄", "effect": "騎兵へのダメージUP" },
         { "name": "野蛮", "effect": "蛮兵の与ダメージが大幅UP" },
@@ -202,16 +138,7 @@
       "family": "brute",
       "tier": 9,
       "name": "集落戦士 IX",
-      "stats": {
-        "power": 9.1,
-        "attack": 84,
-        "defense": 49,
-        "hp": 18,
-        "speed": 9,
-        "load": 96,
-        "range": 1,
-        "foodCost": 1.88
-      },
+      "stats": { "power": 9.1, "attack": 84, "defense": 49, "hp": 18, "speed": 9, "load": 96, "range": 1, "foodCost": 1.88 },
       "skills": [
         { "name": "投げ縄", "effect": "騎兵へのダメージUP" },
         { "name": "野蛮", "effect": "蛮兵の与ダメージが大幅UP" },
@@ -223,16 +150,7 @@
       "family": "brute",
       "tier": 10,
       "name": "集落守護者 X",
-      "stats": {
-        "power": 11,
-        "attack": 49,
-        "defense": 114,
-        "hp": 42,
-        "speed": 8,
-        "load": 96,
-        "range": 1,
-        "foodCost": 2.08
-      },
+      "stats": { "power": 11, "attack": 49, "defense": 114, "hp": 42, "speed": 8, "load": 96, "range": 1, "foodCost": 2.08 },
       "skills": [
         { "name": "ブロック", "effect": "射兵からの被ダメージDOWN" },
         { "name": "筋肉強度", "effect": "防御力が大幅UP" },
@@ -244,12 +162,7 @@
       "family": "cavalry",
       "tier": 1,
       "name": "突撃騎兵 I",
-      "stats": {
-        "power": 1,
-        "attack": 11,
-        "defense": 8,
-        "hp": 4
-      },
+      "stats": { "power": 1, "attack": 11, "defense": 8, "hp": 4, "speed": 14, "load": 48, "range": 1, "foodCost": 0.21 },
       "skills": [
         { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
         { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
@@ -262,16 +175,7 @@
       "family": "cavalry",
       "tier": 2,
       "name": "突撃騎兵 II",
-      "stats": {
-        "power": 1.4,
-        "attack": 15,
-        "defense": 11,
-        "hp": 4,
-        "speed": 14,
-        "load": 48,
-        "range": 1,
-        "foodCost": 0.42
-      },
+      "stats": { "power": 1.4, "attack": 15, "defense": 11, "hp": 4, "speed": 14, "load": 48, "range": 1, "foodCost": 0.42 },
       "skills": [
         { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
         { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
@@ -283,16 +187,7 @@
       "family": "cavalry",
       "tier": 3,
       "name": "突撃騎兵 III",
-      "stats": {
-        "power": 1.9,
-        "attack": 20,
-        "defense": 15,
-        "hp": 6,
-        "speed": 14,
-        "load": 56,
-        "range": 1,
-        "foodCost": 0.63
-      },
+      "stats": { "power": 1.9, "attack": 20, "defense": 15, "hp": 6, "speed": 14, "load": 56, "range": 1, "foodCost": 0.63 },
       "skills": [
         { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
         { "name": "敏捷", "effect": "行動隊速度が大幅UP" }
@@ -303,16 +198,7 @@
       "family": "cavalry",
       "tier": 4,
       "name": "騎射兵 IV",
-      "stats": {
-        "power": 2.6,
-        "attack": 32,
-        "defense": 17,
-        "hp": 7,
-        "speed": 13,
-        "load": 56,
-        "range": 4,
-        "foodCost": 0.83
-      },
+      "stats": { "power": 2.6, "attack": 32, "defense": 17, "hp": 7, "speed": 13, "load": 56, "range": 4, "foodCost": 0.83 },
       "skills": [
         { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
         { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
@@ -324,16 +210,7 @@
       "family": "cavalry",
       "tier": 5,
       "name": "騎射兵 V",
-      "stats": {
-        "power": 3.5,
-        "attack": 41,
-        "defense": 22,
-        "hp": 9,
-        "speed": 13,
-        "load": 64,
-        "range": 4,
-        "foodCost": 1.04
-      },
+      "stats": { "power": 3.5, "attack": 41, "defense": 22, "hp": 9, "speed": 13, "load": 64, "range": 4, "foodCost": 1.04 },
       "skills": [
         { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
         { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
@@ -346,16 +223,7 @@
       "family": "cavalry",
       "tier": 6,
       "name": "突撃騎兵 VI",
-      "stats": {
-        "power": 4.6,
-        "attack": 44,
-        "defense": 32,
-        "hp": 11,
-        "speed": 14,
-        "load": 64,
-        "range": 1,
-        "foodCost": 1.25
-      },
+      "stats": { "power": 4.6, "attack": 44, "defense": 32, "hp": 11, "speed": 14, "load": 64, "range": 1, "foodCost": 1.25 },
       "skills": [
         { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
         { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
@@ -367,16 +235,7 @@
       "family": "cavalry",
       "tier": 7,
       "name": "騎射兵 VII",
-      "stats": {
-        "power": 5.9,
-        "attack": 63,
-        "defense": 34,
-        "hp": 13,
-        "speed": 13,
-        "load": 72,
-        "range": 4,
-        "foodCost": 1.46
-      },
+      "stats": { "power": 5.9, "attack": 63, "defense": 34, "hp": 13, "speed": 13, "load": 72, "range": 4, "foodCost": 1.46 },
       "skills": [
         { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
         { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
@@ -389,16 +248,7 @@
       "family": "cavalry",
       "tier": 8,
       "name": "突撃騎兵 VIII",
-      "stats": {
-        "power": 7.4,
-        "attack": 64,
-        "defense": 47,
-        "hp": 15,
-        "speed": 14,
-        "load": 72,
-        "range": 1,
-        "foodCost": 1.67
-      },
+      "stats": { "power": 7.4, "attack": 64, "defense": 47, "hp": 15, "speed": 14, "load": 72, "range": 1, "foodCost": 1.67 },
       "skills": [
         { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
         { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
@@ -410,16 +260,7 @@
       "family": "cavalry",
       "tier": 9,
       "name": "騎射兵 IX",
-      "stats": {
-        "power": 9.1,
-        "attack": 91,
-        "defense": 49,
-        "hp": 18,
-        "speed": 13,
-        "load": 80,
-        "range": 4,
-        "foodCost": 1.88
-      },
+      "stats": { "power": 9.1, "attack": 91, "defense": 49, "hp": 18, "speed": 13, "load": 80, "range": 4, "foodCost": 1.88 },
       "skills": [
         { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
         { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
@@ -432,16 +273,7 @@
       "family": "cavalry",
       "tier": 10,
       "name": "突撃騎兵 X",
-      "stats": {
-        "power": 11,
-        "attack": 90,
-        "defense": 65,
-        "hp": 21,
-        "speed": 14,
-        "load": 80,
-        "range": 1,
-        "foodCost": 2.08
-      },
+      "stats": { "power": 11, "attack": 90, "defense": 65, "hp": 21, "speed": 14, "load": 80, "range": 1, "foodCost": 2.08 },
       "skills": [
         { "name": "突進", "effect": "一定の確率で遠距離勇士を攻撃" },
         { "name": "敏捷", "effect": "行動隊速度が大幅UP" },
@@ -453,16 +285,7 @@
       "family": "ranged",
       "tier": 1,
       "name": "弓矢兵 I",
-      "stats": {
-        "power": 1,
-        "attack": 8,
-        "defense": 6,
-        "hp": 3,
-        "speed": 8,
-        "load": 64,
-        "range": 5,
-        "foodCost": 0.21
-      },
+      "stats": { "power": 1, "attack": 8, "defense": 6, "hp": 3, "speed": 8, "load": 64, "range": 5, "foodCost": 0.21 },
       "skills": [
         { "name": "連射", "effect": "攻撃速度2倍" },
         { "name": "穿孔", "effect": "蛮兵以外の兵種に対して攻撃バフ発動" },
@@ -474,16 +297,7 @@
       "family": "ranged",
       "tier": 2,
       "name": "弓矢兵 II",
-      "stats": {
-        "power": 1.4,
-        "attack": 11,
-        "defense": 8,
-        "hp": 3,
-        "speed": 8,
-        "load": 64,
-        "range": 5,
-        "foodCost": 0.42
-      },
+      "stats": { "power": 1.4, "attack": 11, "defense": 8, "hp": 3, "speed": 8, "load": 64, "range": 5, "foodCost": 0.42 },
       "skills": [
         { "name": "連射", "effect": "攻撃速度2倍" },
         { "name": "穿孔", "effect": "蛮兵以外の兵種に対して攻撃バフ発動" },
@@ -495,16 +309,7 @@
       "family": "ranged",
       "tier": 3,
       "name": "投槍兵 III",
-      "stats": {
-        "power": 1.9,
-        "attack": 26,
-        "defense": 13,
-        "hp": 4,
-        "speed": 8,
-        "load": 64,
-        "range": 8,
-        "foodCost": 0.63
-      },
+      "stats": { "power": 1.9, "attack": 26, "defense": 13, "hp": 4, "speed": 8, "load": 64, "range": 8, "foodCost": 0.63 },
       "skills": [
         { "name": "強化", "effect": "攻撃力が大幅UP" },
         { "name": "射術", "effect": "射程が中程度UP" },
@@ -516,17 +321,12 @@
       "family": "ranged",
       "tier": 4,
       "name": "投槍兵 IV",
-      "stats": {
-        "power": 2.6,
-        "attack": 35,
-        "defense": 17,
-        "hp": 5
-      },
+      "stats": { "power": 2.6, "attack": 35, "defense": 17, "hp": 5, "speed": 8, "load": 72, "range": 8, "foodCost": 0.83 },
       "skills": [
         { "name": "強化", "effect": "攻撃力が大幅UP" },
         { "name": "射術", "effect": "射程が中程度UP" },
         { "name": "防御", "effect": "集落防衛時に攻撃バフが発動" },
-        { "name": "貫通", "effect": "未抽出" }
+        { "name": "貫通", "effect": "動画内ではスキル名のみ確認" }
       ],
       "confidence": "partial"
     },
@@ -534,16 +334,7 @@
       "family": "ranged",
       "tier": 5,
       "name": "弓矢兵 V",
-      "stats": {
-        "power": 3.5,
-        "attack": 25,
-        "defense": 19,
-        "hp": 6,
-        "speed": 8,
-        "load": 80,
-        "range": 5,
-        "foodCost": 1.04
-      },
+      "stats": { "power": 3.5, "attack": 25, "defense": 19, "hp": 6, "speed": 8, "load": 80, "range": 5, "foodCost": 1.04 },
       "skills": [
         { "name": "連射", "effect": "攻撃速度2倍" },
         { "name": "穿孔", "effect": "蛮兵以外の兵種に対して攻撃バフ発動" },
@@ -555,16 +346,7 @@
       "family": "ranged",
       "tier": 6,
       "name": "弓矢兵 VI",
-      "stats": {
-        "power": 4.6,
-        "attack": 32,
-        "defense": 24,
-        "hp": 8,
-        "speed": 8,
-        "load": 80,
-        "range": 5,
-        "foodCost": 1.25
-      },
+      "stats": { "power": 4.6, "attack": 32, "defense": 24, "hp": 8, "speed": 8, "load": 80, "range": 5, "foodCost": 1.25 },
       "skills": [
         { "name": "連射", "effect": "攻撃速度2倍" },
         { "name": "穿孔", "effect": "蛮兵以外の兵種に対して攻撃バフ発動" },
@@ -576,21 +358,12 @@
       "family": "ranged",
       "tier": 7,
       "name": "投槍兵 VII",
-      "stats": {
-        "power": 5.9,
-        "attack": 68,
-        "defense": 34,
-        "hp": 10,
-        "speed": 8,
-        "load": 80,
-        "range": 8,
-        "foodCost": 1.46
-      },
+      "stats": { "power": 5.9, "attack": 68, "defense": 34, "hp": 10, "speed": 8, "load": 80, "range": 8, "foodCost": 1.46 },
       "skills": [
         { "name": "強化", "effect": "攻撃力が大幅UP" },
         { "name": "射術", "effect": "射程が中程度UP" },
         { "name": "防御", "effect": "集落防衛時に攻撃バフが発動" },
-        { "name": "貫通", "effect": "未抽出" }
+        { "name": "貫通", "effect": "動画内ではスキル名のみ確認" }
       ],
       "confidence": "partial"
     },
@@ -598,38 +371,24 @@
       "family": "ranged",
       "tier": 8,
       "name": "弓矢兵 VIII",
-      "stats": {
-        "power": 7.4,
-        "attack": 47,
-        "defense": 35,
-        "hp": 11,
-        "speed": 8,
-        "load": 88,
-        "range": 5,
-        "foodCost": 1.67
-      },
+      "stats": { "power": 7.4, "attack": 47, "defense": 35, "hp": 11, "speed": 8, "load": 88, "range": 5, "foodCost": 1.67 },
       "skills": [
         { "name": "連射", "effect": "攻撃速度2倍" },
         { "name": "穿孔", "effect": "蛮兵以外の兵種に対して攻撃バフ発動" },
         { "name": "会心", "effect": "一定の確率で追加ダメージを与える" }
       ],
-      "confidence": "partial"
+      "confidence": "verified"
     },
     {
       "family": "ranged",
       "tier": 9,
       "name": "投槍兵 IX",
-      "stats": {
-        "power": 9.1,
-        "attack": 98,
-        "defense": 49,
-        "hp": 13
-      },
+      "stats": { "power": 9.1, "attack": 98, "defense": 49, "hp": 13, "speed": 8, "load": 96, "range": 8, "foodCost": 1.88 },
       "skills": [
         { "name": "強化", "effect": "攻撃力が大幅UP" },
         { "name": "射術", "effect": "射程が中程度UP" },
         { "name": "防御", "effect": "集落防衛時に攻撃バフが発動" },
-        { "name": "貫通", "effect": "未抽出" }
+        { "name": "貫通", "effect": "動画内ではスキル名のみ確認" }
       ],
       "confidence": "partial"
     },
@@ -637,37 +396,19 @@
       "family": "ranged",
       "tier": 10,
       "name": "弓矢兵 X",
-      "stats": {
-        "power": 11,
-        "attack": 65,
-        "defense": 49,
-        "hp": 15,
-        "speed": 8,
-        "load": 96,
-        "range": 5,
-        "foodCost": 2.08
-      },
+      "stats": { "power": 11, "attack": 65, "defense": 49, "hp": 15, "speed": 8, "load": 96, "range": 5, "foodCost": 2.08 },
       "skills": [
         { "name": "連射", "effect": "攻撃速度2倍" },
         { "name": "穿孔", "effect": "蛮兵以外の兵種に対して攻撃バフ発動" },
         { "name": "会心", "effect": "一定の確率で追加ダメージを与える" }
       ],
-      "confidence": "partial"
+      "confidence": "verified"
     },
     {
       "family": "beast",
       "tier": 1,
       "name": "長射程巨獣 I",
-      "stats": {
-        "power": 1,
-        "attack": 20,
-        "defense": 9,
-        "hp": 5,
-        "speed": 7,
-        "load": 104,
-        "range": 10,
-        "foodCost": 0.21
-      },
+      "stats": { "power": 1, "attack": 20, "defense": 9, "hp": 5, "speed": 7, "load": 104, "range": 10, "foodCost": 0.21 },
       "skills": [
         { "name": "暴怒", "effect": "攻撃速度が半減する代わりに攻撃力が大幅UP" },
         { "name": "鷹眼", "effect": "射程が大幅UP" },
@@ -679,16 +420,7 @@
       "family": "beast",
       "tier": 2,
       "name": "突撃巨獣 II",
-      "stats": {
-        "power": 1.4,
-        "attack": 9,
-        "defense": 14,
-        "hp": 8,
-        "speed": 5,
-        "load": 160,
-        "range": 1,
-        "foodCost": 0.42
-      },
+      "stats": { "power": 1.4, "attack": 9, "defense": 14, "hp": 8, "speed": 5, "load": 160, "range": 1, "foodCost": 0.42 },
       "skills": [
         { "name": "鋼の皮膚", "effect": "高い防御力とHPを誇る" },
         { "name": "耐荷重", "effect": "行動隊速度が遅い代わりに耐荷重は最も高い" }
@@ -699,16 +431,7 @@
       "family": "beast",
       "tier": 3,
       "name": "長射程巨獣 III",
-      "stats": {
-        "power": 1.9,
-        "attack": 38,
-        "defense": 17,
-        "hp": 7,
-        "speed": 7,
-        "load": 112,
-        "range": 10,
-        "foodCost": 0.63
-      },
+      "stats": { "power": 1.9, "attack": 38, "defense": 17, "hp": 7, "speed": 7, "load": 112, "range": 10, "foodCost": 0.63 },
       "skills": [
         { "name": "暴怒", "effect": "攻撃速度が半減する代わりに攻撃力が大幅UP" },
         { "name": "鷹眼", "effect": "射程が大幅UP" },
@@ -720,16 +443,7 @@
       "family": "beast",
       "tier": 4,
       "name": "突撃巨獣 IV",
-      "stats": {
-        "power": 2.6,
-        "attack": 17,
-        "defense": 25,
-        "hp": 13,
-        "speed": 5,
-        "load": 168,
-        "range": 1,
-        "foodCost": 0.83
-      },
+      "stats": { "power": 2.6, "attack": 17, "defense": 25, "hp": 13, "speed": 5, "load": 168, "range": 1, "foodCost": 0.83 },
       "skills": [
         { "name": "鋼の皮膚", "effect": "高い防御力とHPを誇る" },
         { "name": "耐荷重", "effect": "行動隊速度が遅い代わりに耐荷重は最も高い" },
@@ -741,16 +455,7 @@
       "family": "beast",
       "tier": 5,
       "name": "長射程巨獣 V",
-      "stats": {
-        "power": 3.5,
-        "attack": 64,
-        "defense": 28,
-        "hp": 11,
-        "speed": 7,
-        "load": 120,
-        "range": 10,
-        "foodCost": 1.04
-      },
+      "stats": { "power": 3.5, "attack": 64, "defense": 28, "hp": 11, "speed": 7, "load": 120, "range": 10, "foodCost": 1.04 },
       "skills": [
         { "name": "暴怒", "effect": "攻撃速度が半減する代わりに攻撃力が大幅UP" },
         { "name": "鷹眼", "effect": "射程が大幅UP" },
@@ -762,16 +467,7 @@
       "family": "beast",
       "tier": 6,
       "name": "突撃巨獣 VI",
-      "stats": {
-        "power": 4.6,
-        "attack": 28,
-        "defense": 40,
-        "hp": 19,
-        "speed": 5,
-        "load": 176,
-        "range": 1,
-        "foodCost": 1.25
-      },
+      "stats": { "power": 4.6, "attack": 28, "defense": 40, "hp": 19, "speed": 5, "load": 176, "range": 1, "foodCost": 1.25 },
       "skills": [
         { "name": "鋼の皮膚", "effect": "高い防御力とHPを誇る" },
         { "name": "耐荷重", "effect": "行動隊速度が遅い代わりに耐荷重は最も高い" },
@@ -783,21 +479,12 @@
       "family": "beast",
       "tier": 7,
       "name": "長射程巨獣 VII",
-      "stats": {
-        "power": 5.9,
-        "attack": 98,
-        "defense": 44,
-        "hp": 16,
-        "speed": 7,
-        "load": 128,
-        "range": 10,
-        "foodCost": 1.46
-      },
+      "stats": { "power": 5.9, "attack": 98, "defense": 44, "hp": 16, "speed": 7, "load": 128, "range": 10, "foodCost": 1.46 },
       "skills": [
         { "name": "暴怒", "effect": "攻撃速度が半減する代わりに攻撃力が大幅UP" },
         { "name": "鷹眼", "effect": "射程が大幅UP" },
         { "name": "進攻強化", "effect": "集落進攻時に攻撃バフが発動" },
-        { "name": "隕石", "effect": "動画内ではスキル名のみ確認" }
+        { "name": "隕石", "effect": "長射程巨獣の攻撃力UP" }
       ],
       "confidence": "partial"
     },
@@ -805,21 +492,12 @@
       "family": "beast",
       "tier": 8,
       "name": "長射程巨獣 VIII",
-      "stats": {
-        "power": 7.4,
-        "attack": 118,
-        "defense": 53,
-        "hp": 19,
-        "speed": 7,
-        "load": 128,
-        "range": 10,
-        "foodCost": 1.67
-      },
+      "stats": { "power": 7.4, "attack": 118, "defense": 53, "hp": 19, "speed": 7, "load": 128, "range": 10, "foodCost": 1.67 },
       "skills": [
         { "name": "暴怒", "effect": "攻撃速度が半減する代わりに攻撃力が大幅UP" },
         { "name": "鷹眼", "effect": "射程が大幅UP" },
         { "name": "進攻強化", "effect": "集落進攻時に攻撃バフが発動" },
-        { "name": "隕石", "effect": "動画内ではスキル名のみ確認" }
+        { "name": "隕石", "effect": "長射程巨獣の攻撃力UP" }
       ],
       "confidence": "partial"
     },
@@ -827,16 +505,7 @@
       "family": "beast",
       "tier": 9,
       "name": "突撃巨獣 IX",
-      "stats": {
-        "power": 9.1,
-        "attack": 49,
-        "defense": 70,
-        "hp": 32,
-        "speed": 5,
-        "load": 192,
-        "range": 1,
-        "foodCost": 1.88
-      },
+      "stats": { "power": 9.1, "attack": 49, "defense": 70, "hp": 32, "speed": 5, "load": 192, "range": 1, "foodCost": 1.88 },
       "skills": [
         { "name": "鋼の皮膚", "effect": "高い防御力とHPを誇る" },
         { "name": "耐荷重", "effect": "行動隊速度が遅い代わりに耐荷重は最も高い" },
@@ -849,16 +518,7 @@
       "family": "beast",
       "tier": 10,
       "name": "長射程巨獣 X",
-      "stats": {
-        "power": 11,
-        "attack": 164,
-        "defense": 73,
-        "hp": 26,
-        "speed": 7,
-        "load": 136,
-        "range": 10,
-        "foodCost": 2.08
-      },
+      "stats": { "power": 11, "attack": 164, "defense": 73, "hp": 26, "speed": 7, "load": 136, "range": 10, "foodCost": 2.08 },
       "skills": [
         { "name": "暴怒", "effect": "攻撃速度が半減する代わりに攻撃力が大幅UP" },
         { "name": "鷹眼", "effect": "射程が大幅UP" },
