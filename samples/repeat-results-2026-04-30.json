@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "groupId": "same-condition-2026-04-30-1104",
+  "source": "user videos",
+  "conditionAssumptions": [
+    "A1B1, A2B2, and A3B3 are treated as a three-match set.",
+    "For each corresponding match, dinosaur setup, warrior buffs, and soldier counts are treated as fixed conditions across repeat reports.",
+    "This file stores aggregate battle results first; detailed unit rows can be added later if needed."
+  ],
+  "videos": [
+    "C:\\Users\\ryota\\Downloads\\ScreenRecording_04-30-2026 11-04-47_1.MP4",
+    "C:\\Users\\ryota\\Downloads\\ScreenRecording_04-30-2026 11-05-54_1.MP4",
+    "C:\\Users\\ryota\\Downloads\\ScreenRecording_04-30-2026 11-06-48_1.MP4"
+  ],
+  "matches": [
+    {
+      "slot": "A2B2",
+      "sourceVideo": "C:\\Users\\ryota\\Downloads\\ScreenRecording_04-30-2026 11-04-47_1.MP4",
+      "actualWinner": "a",
+      "resultRuleNotes": [
+        "Both sides had survivors, and A had the smaller displayed power drop."
+      ],
+      "a": {
+        "name": "maldw",
+        "result": "win",
+        "displayPowerDelta": -436609,
+        "soldiers": 172500,
+        "kills": 167424,
+        "deaths": 75134,
+        "wounded": 0,
+        "survived": 97366
+      },
+      "b": {
+        "name": "준준",
+        "result": "loss",
+        "displayPowerDelta": -899553,
+        "soldiers": 175700,
+        "kills": 75134,
+        "deaths": 167424,
+        "wounded": 0,
+        "survived": 8276
+      }
+    },
+    {
+      "slot": "A1B1",
+      "sourceVideo": "C:\\Users\\ryota\\Downloads\\ScreenRecording_04-30-2026 11-05-54_1.MP4",
+      "actualWinner": "b",
+      "resultRuleNotes": [
+        "A had zero survivors, so B wins by the survival-priority rule."
+      ],
+      "a": {
+        "name": "Ratnik",
+        "result": "loss",
+        "displayPowerDelta": -569555,
+        "soldiers": 120499,
+        "kills": 9845,
+        "deaths": 120499,
+        "wounded": 0,
+        "survived": 0
+      },
+      "b": {
+        "name": "Altriga",
+        "result": "win",
+        "displayPowerDelta": -62041,
+        "soldiers": 173700,
+        "kills": 120499,
+        "deaths": 9845,
+        "wounded": 0,
+        "survived": 163855
+      }
+    },
+    {
+      "slot": "A3B3",
+      "sourceVideo": "C:\\Users\\ryota\\Downloads\\ScreenRecording_04-30-2026 11-06-48_1.MP4",
+      "actualWinner": "a",
+      "resultRuleNotes": [
+        "B had zero survivors, so A wins by the survival-priority rule."
+      ],
+      "a": {
+        "name": "돌돌",
+        "result": "win",
+        "displayPowerDelta": -241788,
+        "soldiers": 193900,
+        "kills": 162700,
+        "deaths": 34616,
+        "wounded": 0,
+        "survived": 159284
+      },
+      "b": {
+        "name": "킬방원",
+        "result": "loss",
+        "displayPowerDelta": -760946,
+        "soldiers": 162700,
+        "kills": 34616,
+        "deaths": 162700,
+        "wounded": 0,
+        "survived": 0
+      }
+    }
+  ]
+}
