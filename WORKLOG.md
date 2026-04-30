@@ -105,3 +105,4 @@ One complete battle set is enough to start. More samples will improve model cali
   - Slot 5 repeats slot 2: A2 maldw lost to B2 Altriga, with B2 deaths 19,958 and survived soldiers 149,542.
   - Slot 6 repeats slot 3: A3 won again against B3, with A3 deaths 53,697 and survived soldiers 129,567.
   - The simulator now resolves `sameSetupAsSlot` entries by inheriting unit rows, warrior buffs, and dinosaur data from the original slot while using the repeat video's summary result values. The 3-match series calculation stays on the original slots, while model accuracy and match cards use all six samples.
+- Added the survival-priority winner rule from the 2026-04-29 21:05 and 21:21 reports: if exactly one side has zero surviving warriors, that side is predicted to lose even when its displayed power drop is smaller. If both sides have survivors, or both sides reach zero survivors, the simulator falls back to the existing score/probability comparison.

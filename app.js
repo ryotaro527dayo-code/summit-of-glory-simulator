@@ -205,6 +205,25 @@ function duelProbability(a, b) {
   return Math.min(0.985, Math.max(0.015, 1 / (1 + Math.exp(-ratio / variance))));
 }
 
+function survivalWinner(match) {
+  const aSurvived = Number(match.a.survived) || 0;
+  const bSurvived = Number(match.b.survived) || 0;
+  if (aSurvived === 0 && bSurvived > 0) return "b";
+  if (bSurvived === 0 && aSurvived > 0) return "a";
+  return null;
+}
+
+function adjustedProbability(match, aModel, bModel) {
+  const survival = survivalWinner(match);
+  if (survival === "a") return 0.985;
+  if (survival === "b") return 0.015;
+  return duelProbability(aModel, bModel);
+}
+
+function predictedWinner(match, probability) {
+  return survivalWinner(match) || (probability >= 0.5 ? "a" : "b");
+}
+
 function randomNormal() {
   let u = 0;
   let v = 0;
@@ -285,6 +304,13 @@ function predictionReason(aModel, bModel) {
   return parts.join(" / ");
 }
 
+function predictionReasonForMatch(match, aModel, bModel) {
+  const survival = survivalWinner(match);
+  if (survival === "a") return "B側の生存が0のため、A側を優先判定";
+  if (survival === "b") return "A側の生存が0のため、B側を優先判定";
+  return predictionReason(aModel, bModel);
+}
+
 function render() {
   if (!battleData || !unitReference) return;
   matchesEl.innerHTML = "";
@@ -295,7 +321,7 @@ function render() {
   battleData.matches.forEach((match) => {
     const aModel = sideModel(match.a);
     const bModel = sideModel(match.b);
-    const probability = duelProbability(aModel, bModel);
+    const probability = adjustedProbability(match, aModel, bModel);
     probabilities.push(probability);
     perMatchModels.push({ aModel, bModel, probability });
   });
@@ -305,7 +331,7 @@ function render() {
   const bSeries = 1 - aSeries;
   const patterns = Object.entries(series.patterns).sort((a, b) => b[1] - a[1]);
   const hits = battleData.matches.filter((match, index) => {
-    const predicted = probabilities[index] >= 0.5 ? "a" : "b";
+    const predicted = predictedWinner(match, probabilities[index]);
     return predicted === match.actualWinner;
   }).length;
 
@@ -330,7 +356,7 @@ function render() {
   battleData.matches.forEach((match, index) => {
     const node = matchTemplate.content.cloneNode(true);
     const { aModel, bModel, probability } = perMatchModels[index];
-    const predicted = probability >= 0.5 ? "a" : "b";
+    const predicted = predictedWinner(match, probability);
     setText(node.querySelector(".match-label"), `MATCH ${match.slot}`);
     setText(node.querySelector(".match-title"), `${displayName(match, "a")} vs ${displayName(match, "b")}`);
     setText(node.querySelector(".match-winrate"), `A ${formatPercent(probability)}`);
@@ -341,7 +367,7 @@ function render() {
     const isHit = predicted === match.actualWinner;
     check.classList.add(isHit ? "prediction-hit" : "prediction-miss");
     setText(check, isHit ? `一致 (${predicted.toUpperCase()}側)` : `不一致: 予測は${predicted.toUpperCase()}側`);
-    setText(node.querySelector(".reason"), predictionReason(aModel, bModel));
+    setText(node.querySelector(".reason"), predictionReasonForMatch(match, aModel, bModel));
     matchesEl.append(node);
   });
 }
@@ -359,7 +385,7 @@ function renderResolved() {
   matches.forEach((match) => {
     const aModel = sideModel(match.a);
     const bModel = sideModel(match.b);
-    const probability = duelProbability(aModel, bModel);
+    const probability = adjustedProbability(match, aModel, bModel);
     probabilities.push(probability);
     if (!match.sameSetupAsSlot) primaryProbabilities.push(probability);
     perMatchModels.push({ aModel, bModel, probability });
@@ -372,7 +398,7 @@ function renderResolved() {
   const bSeries = 1 - aSeries;
   const patterns = Object.entries(series.patterns).sort((a, b) => b[1] - a[1]);
   const hits = matches.filter((match, index) => {
-    const predicted = probabilities[index] >= 0.5 ? "a" : "b";
+    const predicted = predictedWinner(match, probabilities[index]);
     return predicted === match.actualWinner;
   }).length;
 
@@ -397,7 +423,7 @@ function renderResolved() {
   matches.forEach((match, index) => {
     const node = matchTemplate.content.cloneNode(true);
     const { aModel, bModel, probability } = perMatchModels[index];
-    const predicted = probability >= 0.5 ? "a" : "b";
+    const predicted = predictedWinner(match, probability);
     const repeatLabel = match.sameSetupAsSlot ? ` / repeat of ${match.sameSetupAsSlot}` : "";
     setText(node.querySelector(".match-label"), `MATCH ${match.slot}${repeatLabel}`);
     setText(node.querySelector(".match-title"), `${displayName(match, "a")} vs ${displayName(match, "b")}`);
@@ -409,7 +435,7 @@ function renderResolved() {
     const isHit = predicted === match.actualWinner;
     check.classList.add(isHit ? "prediction-hit" : "prediction-miss");
     setText(check, isHit ? `hit (${predicted.toUpperCase()})` : `miss: predicted ${predicted.toUpperCase()}`);
-    setText(node.querySelector(".reason"), predictionReason(aModel, bModel));
+    setText(node.querySelector(".reason"), predictionReasonForMatch(match, aModel, bModel));
     matchesEl.append(node);
   });
 }
