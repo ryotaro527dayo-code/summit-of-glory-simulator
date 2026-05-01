@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "source": "user explanation 2026-05-01 and May 1 beast comparison videos",
+  "purpose": "Rules and calibration notes for estimating hidden warrior buffs from visible beast type, level, and stars during vote prediction.",
+  "notes": [
+    "In real vote prediction, skill levels may not be visible. The estimator should infer likely skill contribution from beast type, color/rarity, level, and stars.",
+    "Per-level attack/defense growth is beast-specific. It should be calculated from same-beast, same-star samples with different levels.",
+    "Per-star attack/defense growth is currently entered from user-provided rules and should be treated as a strong prior until enough direct samples are collected.",
+    "Observed combat stat attack/defense values appear to include both level and star contributions for the beast's target family."
+  ],
+  "families": {
+    "brute": "蛮兵",
+    "cavalry": "騎兵",
+    "ranged": "射兵",
+    "beast": "巨獣"
+  },
+  "rules": [
+    {
+      "id": "kairiki-kong",
+      "aliases": ["怪力コング", "狂カコング", "狂カコング系"],
+      "rarityHint": "yellow",
+      "targetFamily": "brute",
+      "starGrowth": {
+        "attackPercentPerStar": 37,
+        "defensePercentPerStar": 37
+      },
+      "levelGrowth": {
+        "status": "estimate-from-same-star-samples",
+        "attackPercentPerLevel": null,
+        "defensePercentPerLevel": null
+      }
+    },
+    {
+      "id": "bowou-rex",
+      "aliases": ["ボウオウレックス", "霸王レックス", "覇王レックス"],
+      "rarityHint": "yellow",
+      "targetFamily": "cavalry",
+      "starGrowth": {
+        "attackPercentPerStar": 20,
+        "defensePercentPerStar": 20
+      },
+      "levelGrowth": {
+        "status": "estimate-from-same-star-samples",
+        "attackPercentPerLevel": null,
+        "defensePercentPerLevel": null
+      }
+    },
+    {
+      "id": "ankoku-rex",
+      "aliases": ["暗黒レックス"],
+      "rarityHint": "purple-or-yellow-confirm-from-icon",
+      "targetFamily": "ranged",
+      "starGrowth": {
+        "attackPercentPerStar": 23,
+        "defensePercentPerStar": 23
+      },
+      "levelGrowth": {
+        "status": "estimate-from-same-star-samples",
+        "attackPercentPerLevel": null,
+        "defensePercentPerLevel": null
+      }
+    },
+    {
+      "id": "young-rex",
+      "aliases": ["ヤングレックス"],
+      "rarityHint": "purple",
+      "targetFamily": "beast",
+      "starGrowth": {
+        "attackPercentPerStar": 15,
+        "defensePercentPerStar": 15
+      },
+      "levelGrowth": {
+        "status": "estimate-from-same-star-samples",
+        "attackPercentPerLevel": null,
+        "defensePercentPerLevel": null
+      }
+    },
+    {
+      "id": "haou-tiger",
+      "aliases": ["ハオウタイガー", "覇王タイガー", "霸王タイガー"],
+      "rarityHint": "yellow",
+      "targetFamily": "brute",
+      "starGrowth": {
+        "attackPercentPerStar": 20,
+        "defensePercentPerStar": 20
+      },
+      "levelGrowth": {
+        "status": "estimate-from-same-star-samples",
+        "attackPercentPerLevel": null,
+        "defensePercentPerLevel": null
+      }
+    },
+    {
+      "id": "kouseki-rex",
+      "aliases": ["鉱石レックス", "狂石レックス"],
+      "rarityHint": "yellow",
+      "targetFamily": "ranged",
+      "starGrowth": {
+        "attackPercentPerStar": 20,
+        "defensePercentPerStar": 20
+      },
+      "levelGrowth": {
+        "status": "estimate-from-same-star-samples",
+        "attackPercentPerLevel": null,
+        "defensePercentPerLevel": null
+      }
+    }
+  ],
+  "calculationPlan": {
+    "sameStarLevelGrowth": "(statHigh - statLow) / (levelHigh - levelLow)",
+    "sameLevelStarCheck": "(statHigh - statLow) / (starsHigh - starsLow)",
+    "estimatedStat": "baseAtKnownSample + levelGrowth * (level - knownLevel) + starGrowth * (stars - knownStars)",
+    "fallbackWhenSkillLevelHidden": "Use beast type, rarity hint, level, and stars to estimate target-family attack/defense buffs; keep skill damage/hp effects as confidence-weighted priors until direct samples exist."
+  }
+}
