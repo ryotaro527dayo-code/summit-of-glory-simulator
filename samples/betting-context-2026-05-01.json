@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "scope": "current-bet-only",
+  "createdDate": "2026-05-01",
+  "purpose": "Context to apply only for the current betting decision.",
+  "assumptions": [
+    {
+      "id": "current-opponent-pool",
+      "description": "Opponents and formations already sent by the user are plausible opponents for the current final prediction/betting decision.",
+      "useForCurrentBet": true,
+      "carryToFutureBets": false
+    },
+    {
+      "id": "opponent-buff-variance",
+      "description": "Opponent buff values may vary somewhat from the samples, so predictions should use a range rather than a single fixed value.",
+      "useForCurrentBet": true,
+      "carryToFutureBets": false
+    },
+    {
+      "id": "similar-opponent-weighting",
+      "description": "If a future current-bet opponent looks like a previously sent opponent, prior samples should be weighted more strongly than unrelated global samples.",
+      "useForCurrentBet": true,
+      "carryToFutureBets": false
+    }
+  ],
+  "notes": [
+    "This context is intentionally not a permanent global simulator rule.",
+    "When the user starts a different betting decision, ignore this file unless the user explicitly asks to reuse it."
+  ]
+}
