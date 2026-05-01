@@ -33,6 +33,7 @@ let battleData = null;
 let unitReference = null;
 let repeatData = null;
 let beastBuffRules = null;
+let lightweightRepeatData = null;
 let repeatCalibration = { bySlot: new Map(), defaultNoise: 0.012 };
 let unitStats = new Map();
 
@@ -248,7 +249,7 @@ function standardDeviation(values) {
 function sideRepeatMetrics(side, opponent) {
   const soldiers = Number(side.soldiers) || 0;
   const opponentSoldiers = Number(opponent.soldiers) || 0;
-  const powerLoss = Math.abs(Number(side.displayPowerDelta) || 0);
+  const powerLoss = Math.abs(Number(side.displayPowerDelta ?? side.powerDelta) || 0);
   return {
     deathRate: safeDivide(Number(side.deaths) || 0, soldiers),
     survivalRate: safeDivide(Number(side.survived) || 0, soldiers),
@@ -257,9 +258,24 @@ function sideRepeatMetrics(side, opponent) {
   };
 }
 
-function buildRepeatCalibration(data) {
+function collectRepeatMatches(data) {
+  const matches = [...(data.matches || [])];
+  for (const set of data.sets || []) {
+    for (const match of set.matches || []) {
+      matches.push({
+        slot: match.slot,
+        actualWinner: match.actualWinner === "left" ? "a" : match.actualWinner === "right" ? "b" : match.actualWinner,
+        a: match.left,
+        b: match.right,
+      });
+    }
+  }
+  return matches;
+}
+
+function buildRepeatCalibration(...datasets) {
   const groups = new Map();
-  for (const match of data.matches || []) {
+  for (const match of datasets.flatMap((data) => collectRepeatMatches(data || {}))) {
     const a = sideRepeatMetrics(match.a || {}, match.b || {});
     const b = sideRepeatMetrics(match.b || {}, match.a || {});
     const rows = groups.get(match.slot) || [];
