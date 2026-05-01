@@ -608,17 +608,19 @@ function renderResolved() {
 
 async function loadData() {
   try {
-    const [battleResponse, unitResponse, repeatResponse, beastRulesResponse] = await Promise.all([
+    const [battleResponse, unitResponse, repeatResponse, beastRulesResponse, lightweightRepeatResponse] = await Promise.all([
       fetch("./samples/battle-01.json"),
       fetch("./samples/unit-reference.json"),
       fetch("./samples/repeat-results-2026-04-30.json"),
       fetch("./samples/beast-buff-rules.json"),
+      fetch("./samples/lightweight-repeats-2026-05-01.json"),
     ]);
     battleData = await battleResponse.json();
     unitReference = await unitResponse.json();
     repeatData = await repeatResponse.json();
     beastBuffRules = await beastRulesResponse.json();
-    repeatCalibration = buildRepeatCalibration(repeatData);
+    lightweightRepeatData = await lightweightRepeatResponse.json();
+    repeatCalibration = buildRepeatCalibration(repeatData, lightweightRepeatData);
     buildUnitStats(unitReference);
     renderResolved();
   } catch (error) {
