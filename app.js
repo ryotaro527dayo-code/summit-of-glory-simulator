@@ -31,6 +31,8 @@ Object.assign(NAME_OVERRIDES, {
 
 let battleData = null;
 let unitReference = null;
+let repeatData = null;
+let repeatCalibration = { bySlot: new Map(), defaultNoise: 0.012 };
 let unitStats = new Map();
 
 function $(selector) {
@@ -157,6 +159,79 @@ function summarizeRows(rows) {
   return { byType, totals };
 }
 
+function safeDivide(value, total) {
+  return total ? value / total : 0;
+}
+
+function mean(values) {
+  return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0;
+}
+
+function standardDeviation(values) {
+  if (values.length < 2) return 0;
+  const avg = mean(values);
+  return Math.sqrt(mean(values.map((value) => (value - avg) ** 2)));
+}
+
+function sideRepeatMetrics(side, opponent) {
+  const soldiers = Number(side.soldiers) || 0;
+  const opponentSoldiers = Number(opponent.soldiers) || 0;
+  const powerLoss = Math.abs(Number(side.displayPowerDelta) || 0);
+  return {
+    deathRate: safeDivide(Number(side.deaths) || 0, soldiers),
+    survivalRate: safeDivide(Number(side.survived) || 0, soldiers),
+    killRate: safeDivide(Number(side.kills) || 0, opponentSoldiers),
+    powerLossPerSoldier: safeDivide(powerLoss, soldiers),
+  };
+}
+
+function buildRepeatCalibration(data) {
+  const groups = new Map();
+  for (const match of data.matches || []) {
+    const a = sideRepeatMetrics(match.a || {}, match.b || {});
+    const b = sideRepeatMetrics(match.b || {}, match.a || {});
+    const rows = groups.get(match.slot) || [];
+    rows.push({
+      deathRate: a.deathRate - b.deathRate,
+      survivalRate: a.survivalRate - b.survivalRate,
+      killRate: a.killRate - b.killRate,
+      powerLossPerSoldier: a.powerLossPerSoldier - b.powerLossPerSoldier,
+    });
+    groups.set(match.slot, rows);
+  }
+
+  const bySlot = new Map();
+  const noises = [];
+  for (const [slot, rows] of groups.entries()) {
+    const sd = {
+      deathRate: standardDeviation(rows.map((row) => row.deathRate)),
+      survivalRate: standardDeviation(rows.map((row) => row.survivalRate)),
+      killRate: standardDeviation(rows.map((row) => row.killRate)),
+      powerLossPerSoldier: standardDeviation(rows.map((row) => row.powerLossPerSoldier)),
+    };
+    const probabilityNoise = Math.min(
+      0.08,
+      Math.max(0.012, 0.008 + sd.deathRate * 0.55 + sd.killRate * 0.22 + sd.powerLossPerSoldier * 0.012),
+    );
+    const calibration = { samples: rows.length, sd, probabilityNoise };
+    bySlot.set(slot, calibration);
+    noises.push(probabilityNoise);
+  }
+
+  return { bySlot, defaultNoise: mean(noises) || 0.012 };
+}
+
+function repeatSlotKey(match) {
+  if (typeof match.slot === "string" && match.slot.includes("B")) return match.slot;
+  const slot = Number(match.sameSetupAsSlot || match.slot);
+  return slot === 1 ? "A1B1" : slot === 2 ? "A2B2" : slot === 3 ? "A3B3" : String(match.slot);
+}
+
+function calibratedNoiseForMatch(match) {
+  const calibration = repeatCalibration.bySlot.get(repeatSlotKey(match));
+  return calibration ? calibration.probabilityNoise : repeatCalibration.defaultNoise;
+}
+
 function sideModel(side) {
   const rows = rowList(side);
   let attackBase = 0;
@@ -232,13 +307,14 @@ function randomNormal() {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 }
 
-function runSeries(probabilities, iterations) {
+function runSeries(probabilities, iterations, matches = []) {
   const result = { aWins: 0, patterns: { "A 3-0": 0, "A 2-1": 0, "B 3-0": 0, "B 2-1": 0 }, singleWins: [0, 0, 0] };
   for (let i = 0; i < iterations; i += 1) {
     let aScore = 0;
     let bScore = 0;
     probabilities.forEach((probability, index) => {
-      const noisy = Math.min(0.99, Math.max(0.01, probability + randomNormal() * 0.012));
+      const noise = matches[index] ? calibratedNoiseForMatch(matches[index]) : repeatCalibration.defaultNoise;
+      const noisy = Math.min(0.99, Math.max(0.01, probability + randomNormal() * noise));
       if (Math.random() < noisy) {
         aScore += 1;
         result.singleWins[index] += 1;
@@ -308,7 +384,9 @@ function predictionReasonForMatch(match, aModel, bModel) {
   const survival = survivalWinner(match);
   if (survival === "a") return "B側の生存が0のため、A側を優先判定";
   if (survival === "b") return "A側の生存が0のため、B側を優先判定";
-  return predictionReason(aModel, bModel);
+  const calibration = repeatCalibration.bySlot.get(repeatSlotKey(match));
+  const repeatNote = calibration ? ` / repeat noise ${formatPercent(calibration.probabilityNoise)}` : "";
+  return `${predictionReason(aModel, bModel)}${repeatNote}`;
 }
 
 function render() {
@@ -326,7 +404,7 @@ function render() {
     perMatchModels.push({ aModel, bModel, probability });
   });
 
-  const series = runSeries(probabilities, iterations);
+  const series = runSeries(probabilities, iterations, battleData.matches);
   const aSeries = series.aWins / iterations;
   const bSeries = 1 - aSeries;
   const patterns = Object.entries(series.patterns).sort((a, b) => b[1] - a[1]);
@@ -393,7 +471,7 @@ function renderResolved() {
 
   const seriesProbabilities = primaryProbabilities.length ? primaryProbabilities : probabilities;
   const primaryAverage = seriesProbabilities.reduce((a, b) => a + b, 0) / seriesProbabilities.length;
-  const series = runSeries(seriesProbabilities, iterations);
+  const series = runSeries(seriesProbabilities, iterations, primaryMatches);
   const aSeries = series.aWins / iterations;
   const bSeries = 1 - aSeries;
   const patterns = Object.entries(series.patterns).sort((a, b) => b[1] - a[1]);
@@ -418,7 +496,7 @@ function renderResolved() {
   setText("#series-pattern", `${patterns[0][0]} ${formatPercent(patterns[0][1] / iterations)}`);
   setText("#confidence", Math.abs(aSeries - bSeries) > 0.2 ? "clear edge" : "close");
   setText("#data-status", `${matches.length} samples / ${primaryMatches.length} primary`);
-  setText("#data-note", "battle-01.json + unit-reference.json");
+  setText("#data-note", `battle-01.json + unit-reference.json + ${repeatCalibration.bySlot.size} repeat slots`);
 
   matches.forEach((match, index) => {
     const node = matchTemplate.content.cloneNode(true);
@@ -442,12 +520,15 @@ function renderResolved() {
 
 async function loadData() {
   try {
-    const [battleResponse, unitResponse] = await Promise.all([
+    const [battleResponse, unitResponse, repeatResponse] = await Promise.all([
       fetch("./samples/battle-01.json"),
       fetch("./samples/unit-reference.json"),
+      fetch("./samples/repeat-results-2026-04-30.json"),
     ]);
     battleData = await battleResponse.json();
     unitReference = await unitResponse.json();
+    repeatData = await repeatResponse.json();
+    repeatCalibration = buildRepeatCalibration(repeatData);
     buildUnitStats(unitReference);
     renderResolved();
   } catch (error) {

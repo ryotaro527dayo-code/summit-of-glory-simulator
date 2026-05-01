@@ -35,13 +35,14 @@ For stronger protection during long sessions, this can auto-commit changed proje
 .\scripts\checkpoint.ps1 -Message "Autosave" -WatchSeconds 60
 ```
 
-Watch mode intentionally tracks only the project files used by this simulator:
+Watch mode intentionally tracks the project files used by this simulator:
 
 - `app.js`
 - `index.html`
 - `styles.css`
 - `WORKLOG.md`
 - `RECOVERY.md`
-- `scripts/checkpoint.ps1`
+- `samples`
+- `scripts`
 
 Stop watch mode with `Ctrl+C`.
