@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "sourceVideo": "C:\\Users\\ryota\\Downloads\\ScreenRecording_05-01-2026 12-21-01_1.MP4",
+  "purpose": "Observed beast levels, stars, skill levels, skill tooltip values, visible triggers/kills, and visible warrior buffs for hidden-buff estimation.",
+  "status": "partial-observation",
+  "notes": [
+    "The video is readable for result screens, beast comparison, skill tooltips, visible trigger/kill counts, warrior buffs, and detail rows.",
+    "Skill target troop family is sometimes visible in the tooltip; when not visible, target should be treated as unknown and modeled as expected extra damage.",
+    "Full row-level transcription is not included here; this file keeps the values most relevant to beast-derived hidden buff estimation."
+  ],
+  "observations": [
+    {
+      "id": "may01-122101-match-1",
+      "timeRangeSeconds": [5, 115],
+      "result": {
+        "winner": "left",
+        "left": {
+          "name": "maldw",
+          "soldiers": 172500,
+          "kills": 151948,
+          "deaths": 38107,
+          "wounded": 0,
+          "survived": 134393,
+          "powerDelta": -214644
+        },
+        "right": {
+          "name": "야미",
+          "soldiers": 151948,
+          "kills": 38107,
+          "deaths": 151948,
+          "wounded": 0,
+          "survived": 0,
+          "powerDelta": -880311
+        }
+      },
+      "beasts": {
+        "left": [
+          { "name": "怪力コング", "level": 65, "stars": 5, "skillLevels": [2, 2, 2], "visibleTriggers": 8, "visibleKills": 9553 },
+          { "name": "暗黒レックス", "level": 34, "stars": 2, "skillLevels": [2, 1, 1], "visibleTriggers": 8, "visibleKills": 4026 },
+          { "name": "ヤングレックス", "level": 47, "stars": 4, "skillLevels": [1, 6, 1] }
+        ],
+        "right": [
+          { "name": "怪力コング", "level": 60, "stars": 4, "skillLevels": [2, 1, 1], "visibleTriggers": 5, "visibleKills": 847 },
+          { "name": "ヤングレックス", "level": 50, "stars": 3, "skillLevels": [3, 3, 1] },
+          { "name": "霸王レックス", "level": 39, "stars": 2, "skillLevels": [2, 2, 1], "visibleTriggers": 7, "visibleKills": 74 }
+        ]
+      },
+      "tooltipSkills": [
+        { "name": "騎戦の共鳴", "effect": "全騎兵の攻撃力20%UP", "sourceTimeSeconds": 55 },
+        { "name": "死騎の復讐", "effect": "騎兵が致命傷を受けた時、攻撃してきた兵種に瀕死の騎兵が反撃で35%の攻撃ダメージ。CD3ターン。戦闘開始時の自軍騎兵比率が60%超なら発動不可。", "sourceTimeSeconds": 60 }
+      ]
+    },
+    {
+      "id": "may01-122101-match-2",
+      "timeRangeSeconds": [120, 210],
+      "beasts": {
+        "left": [
+          { "name": "ヤングレックス", "level": 56, "stars": 4, "skillLevels": [4, 3, 3] },
+          { "name": "レックス系", "level": 45, "stars": 3, "skillLevels": [2, 1, 1] },
+          { "name": "霸王レックス", "level": 41, "stars": 2, "skillLevels": [1, 1, 1], "visibleTriggers": 7, "visibleKills": 559 }
+        ],
+        "right": [
+          { "name": "狂石レックス", "level": 70, "stars": 4, "skillLevels": [3, 2, 2], "visibleTriggers": 11, "visibleKills": 1775 },
+          { "name": "怪力コング", "level": 83, "stars": 5, "skillLevels": [5, 5, 4], "visibleTriggers": 5, "visibleKills": 8193 },
+          { "name": "暗黒レックス", "level": 70, "stars": 4, "skillLevels": [3, 3, 3], "visibleTriggers": 5, "visibleKills": 8252 }
+        ]
+      },
+      "tooltipSkills": [
+        { "name": "狂変の体躯", "effect": "全蛮兵のHP5%UP", "sourceTimeSeconds": 125 },
+        { "name": "騎戦の共鳴", "effect": "全騎兵の攻撃力10%UP", "sourceTimeSeconds": 150 },
+        { "name": "疾風の採金", "effect": "大陸マップ内の黄金採集速度15%UP", "sourceTimeSeconds": 170 }
+      ]
+    },
+    {
+      "id": "may01-122101-match-3",
+      "timeRangeSeconds": [220, 294],
+      "beasts": {
+        "left": [
+          { "name": "怪力コング", "level": 80, "stars": 5, "skillLevels": [7, 7, 6], "visibleTriggers": 4, "visibleKills": 9940 },
+          { "name": "狂石レックス", "level": 59, "stars": 4, "skillLevels": [4, 3, 2], "visibleTriggers": 5, "visibleKills": 1059 },
+          { "name": "覇王タイガー", "level": 58, "stars": 5, "skillLevels": [5, 5, 4], "visibleTriggers": 5, "visibleKills": 396 }
+        ],
+        "right": [
+          { "name": "怪力コング", "level": 90, "stars": 5, "skillLevels": [8, 7, 7], "visibleTriggers": 5, "visibleKills": 15812 },
+          { "name": "覇王タイガー", "level": 64, "stars": 5, "skillLevels": [6, 6, 5], "visibleTriggers": 13, "visibleKills": 6985 },
+          { "name": "ヤングレックス", "level": 63, "stars": 5, "skillLevels": [5, 5, 4] }
+        ]
+      },
+      "tooltipSkills": [
+        { "name": "疾風の進軍", "effect": "狩猟行動隊速度50%UP", "sourceTimeSeconds": 240 },
+        { "name": "バトルフィーバー", "effect": "蛮兵が攻撃する時、追加で12%の攻撃ダメージ。CD2ターン。戦闘開始時の自軍蛮兵比率が60%超なら発動不可。", "sourceTimeSeconds": 245 },
+        { "name": "疾風の採金", "effect": "大陸マップ内の黄金採集速度20%UP", "sourceTimeSeconds": 265 }
+      ],
+      "visibleWarriorBuffs": [
+        {
+          "sourceTimeSeconds": 260,
+          "left": {
+            "brute": { "attackPercent": 51, "defensePercent": 34, "hpPercent": 3 }
+          },
+          "right": {
+            "brute": { "attackPercent": 715.05, "defensePercent": 809.05, "hpPercent": 36 }
+          }
+        },
+        {
+          "sourceTimeSeconds": 270,
+          "left": {
+            "brute": { "attackPercent": 697.15, "defensePercent": 608.15, "hpPercent": 37, "damagePercent": 25.5 }
+          },
+          "right": {
+            "brute": { "attackPercent": 775.65, "defensePercent": 522.65, "hpPercent": 33.5, "damagePercent": 31 }
+          }
+        }
+      ]
+    }
+  ]
+}
