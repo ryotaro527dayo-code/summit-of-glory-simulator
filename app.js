@@ -32,6 +32,7 @@ Object.assign(NAME_OVERRIDES, {
 let battleData = null;
 let unitReference = null;
 let repeatData = null;
+let beastBuffRules = null;
 let repeatCalibration = { bySlot: new Map(), defaultNoise: 0.012 };
 let unitStats = new Map();
 
@@ -116,8 +117,79 @@ function getUnitStat(type, tier) {
   };
 }
 
+function normalizeBeastName(name) {
+  return String(name || "").replace(/\s+/g, "").toLowerCase();
+}
+
+function findBeastRule(dino) {
+  if (!beastBuffRules) return null;
+  const name = normalizeBeastName(dino.name);
+  return (beastBuffRules.rules || []).find((rule) => {
+    return (rule.aliases || []).some((alias) => name.includes(normalizeBeastName(alias)));
+  });
+}
+
+function statKeyForFamily(family, stat) {
+  return `${family}${stat === "attack" ? "AttackPercent" : "DefensePercent"}`;
+}
+
+function inferDinoFamilyStats(dino, rule) {
+  const family = rule.targetFamily;
+  const combat = dino.combatStats || {};
+  const directAttack = Number(combat[statKeyForFamily(family, "attack")]);
+  const directDefense = Number(combat[statKeyForFamily(family, "defense")]);
+  if (Number.isFinite(directAttack) && Number.isFinite(directDefense)) {
+    return { family, attackPercent: directAttack, defensePercent: directDefense, source: "visible-combat" };
+  }
+
+  const anchor = rule.anchor || {};
+  const levelGrowth = rule.levelGrowth || {};
+  const starGrowth = rule.starGrowth || {};
+  const attackPerLevel = Number(levelGrowth.attackPercentPerLevel);
+  const defensePerLevel = Number(levelGrowth.defensePercentPerLevel);
+  const attackPerStar = Number(starGrowth.attackPercentPerStar) || 0;
+  const defensePerStar = Number(starGrowth.defensePercentPerStar) || 0;
+  const anchorAttack = Number(anchor.attackPercent);
+  const anchorDefense = Number(anchor.defensePercent);
+  if (
+    !Number.isFinite(anchorAttack) ||
+    !Number.isFinite(anchorDefense) ||
+    !Number.isFinite(attackPerLevel) ||
+    !Number.isFinite(defensePerLevel)
+  ) {
+    return null;
+  }
+
+  const levelDelta = (Number(dino.level) || 0) - (Number(anchor.level) || 0);
+  const starDelta = (Number(dino.stars) || 0) - (Number(anchor.stars) || 0);
+  return {
+    family,
+    attackPercent: anchorAttack + levelDelta * attackPerLevel + starDelta * attackPerStar,
+    defensePercent: anchorDefense + levelDelta * defensePerLevel + starDelta * defensePerStar,
+    source: "estimated-level-star",
+  };
+}
+
+function inferWarriorStatusBuffs(side) {
+  const inferred = {};
+  for (const dino of side.dinosaurs || []) {
+    const rule = findBeastRule(dino);
+    if (!rule) continue;
+    const stats = inferDinoFamilyStats(dino, rule);
+    if (!stats) continue;
+    const current = inferred[stats.family] || {};
+    inferred[stats.family] = {
+      ...current,
+      attackPercent: Math.max(Number(current.attackPercent) || 0, stats.attackPercent),
+      defensePercent: Math.max(Number(current.defensePercent) || 0, stats.defensePercent),
+      inferredFrom: stats.source,
+    };
+  }
+  return inferred;
+}
+
 function getBuff(side, type) {
-  const buffs = side.warriorStatusBuffs || {};
+  const buffs = side.warriorStatusBuffs || side.estimatedWarriorStatusBuffs || inferWarriorStatusBuffs(side);
   const family = type === "infantry" ? "brute" : type;
   return buffs[family] || {};
 }
@@ -520,14 +592,16 @@ function renderResolved() {
 
 async function loadData() {
   try {
-    const [battleResponse, unitResponse, repeatResponse] = await Promise.all([
+    const [battleResponse, unitResponse, repeatResponse, beastRulesResponse] = await Promise.all([
       fetch("./samples/battle-01.json"),
       fetch("./samples/unit-reference.json"),
       fetch("./samples/repeat-results-2026-04-30.json"),
+      fetch("./samples/beast-buff-rules.json"),
     ]);
     battleData = await battleResponse.json();
     unitReference = await unitResponse.json();
     repeatData = await repeatResponse.json();
+    beastBuffRules = await beastRulesResponse.json();
     repeatCalibration = buildRepeatCalibration(repeatData);
     buildUnitStats(unitReference);
     renderResolved();

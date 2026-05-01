@@ -25,9 +25,15 @@
         "defensePercentPerStar": 37
       },
       "levelGrowth": {
-        "status": "estimate-from-same-star-samples",
-        "attackPercentPerLevel": null,
-        "defensePercentPerLevel": null
+        "status": "estimated-from-visible-samples",
+        "attackPercentPerLevel": 1.85,
+        "defensePercentPerLevel": 1.85
+      },
+      "anchor": {
+        "level": 80,
+        "stars": 5,
+        "attackPercent": 368.15,
+        "defensePercent": 368.15
       }
     },
     {
@@ -40,9 +46,15 @@
         "defensePercentPerStar": 20
       },
       "levelGrowth": {
-        "status": "estimate-from-same-star-samples",
-        "attackPercentPerLevel": null,
-        "defensePercentPerLevel": null
+        "status": "estimated-from-visible-samples",
+        "attackPercentPerLevel": 1,
+        "defensePercentPerLevel": 1
+      },
+      "anchor": {
+        "level": 50,
+        "stars": 2,
+        "attackPercent": 109,
+        "defensePercent": 109
       }
     },
     {
@@ -70,9 +82,15 @@
         "defensePercentPerStar": 15
       },
       "levelGrowth": {
-        "status": "estimate-from-same-star-samples",
-        "attackPercentPerLevel": null,
-        "defensePercentPerLevel": null
+        "status": "estimated-from-visible-samples",
+        "attackPercentPerLevel": 0.75,
+        "defensePercentPerLevel": 0.75
+      },
+      "anchor": {
+        "level": 56,
+        "stars": 4,
+        "attackPercent": 116.25,
+        "defensePercent": 116.25
       }
     },
     {
@@ -85,9 +103,15 @@
         "defensePercentPerStar": 20
       },
       "levelGrowth": {
-        "status": "estimate-from-same-star-samples",
-        "attackPercentPerLevel": null,
-        "defensePercentPerLevel": null
+        "status": "estimated-from-visible-samples",
+        "attackPercentPerLevel": 1,
+        "defensePercentPerLevel": 1
+      },
+      "anchor": {
+        "level": 51,
+        "stars": 2,
+        "attackPercent": 110,
+        "defensePercent": 110
       }
     },
     {
