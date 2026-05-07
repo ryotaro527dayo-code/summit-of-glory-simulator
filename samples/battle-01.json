@@ -36,6 +36,7 @@
       "actualWinner": "b",
       "a": {
         "name": "Ratnik",
+        "totalPower": 51000000,
         "result": "loss",
         "soldiers": 120499,
         "kills": 25459,
@@ -43,6 +44,7 @@
         "wounded": 0,
         "survived": 0,
         "displayPowerDelta": -569555,
+        "totalPower": 88000000,
         "warriorStatusBuffs": {
           "brute": { "attackPercent": 51, "defensePercent": 34, "hpPercent": 3, "damagePercent": 3 },
           "cavalry": { "attackPercent": 183, "defensePercent": 134, "hpPercent": 5.5, "damagePercent": 3 },
@@ -248,6 +250,7 @@
       ],
       "a": {
         "name": "maldw",
+        "totalPower": 44000000,
         "result": "loss",
         "soldiers": 168700,
         "kills": 22682,
@@ -329,6 +332,7 @@
         "wounded": 0,
         "survived": 146818,
         "displayPowerDelta": -139483,
+        "totalPower": 87000000,
         "warriorStatusBuffs": {
           "brute": { "attackPercent": 683.65, "defensePercent": 529.65, "hpPercent": 25, "damagePercent": 21 },
           "cavalry": { "attackPercent": 201, "defensePercent": 87, "hpPercent": 10, "damagePercent": 16 },
@@ -394,6 +398,7 @@
         "wounded": 0,
         "survived": 137623,
         "displayPowerDelta": -258796,
+        "totalPower": 94000000,
         "warriorStatusBuffs": {
           "brute": { "attackPercent": 707.15, "defensePercent": 603.15, "hpPercent": 37, "damagePercent": 17 },
           "cavalry": { "attackPercent": 406, "defensePercent": 98, "hpPercent": 12, "damagePercent": 24.5 },
@@ -454,6 +459,7 @@
         "wounded": 0,
         "survived": 0,
         "displayPowerDelta": -760946,
+        "totalPower": 90000000,
         "warriorStatusBuffs": {
           "brute": { "attackPercent": 528.75, "defensePercent": 483.75, "hpPercent": 20, "damagePercent": 14.5 },
           "cavalry": { "attackPercent": 209, "defensePercent": 184, "hpPercent": 15, "damagePercent": 12 },

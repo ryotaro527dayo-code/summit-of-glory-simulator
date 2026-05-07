@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>戦闘シミュレーター</title>
+    <title>栄光の頂きシミュレーター</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
@@ -11,52 +11,247 @@
       <section class="topbar" aria-labelledby="app-title">
         <div>
           <p class="eyebrow">Battle Calibration Simulator</p>
-          <h1 id="app-title">戦闘シミュレーター</h1>
+          <h1 id="app-title">栄光の頂きシミュレーター</h1>
           <p class="lead">
             兵種別内訳、兵士バフ、恐竜の表示戦力、実測損耗を使って、3戦の勝敗を近似します。
           </p>
         </div>
-        <div class="summary-strip" aria-live="polite">
-          <div>
-            <span>推定勝者</span>
-            <strong id="recommended-side">計算中</strong>
-          </div>
-          <div>
-            <span>勝率差</span>
-            <strong id="edge-rate">0.0%</strong>
-          </div>
-          <div>
-            <span>実測一致</span>
-            <strong id="model-accuracy">--</strong>
+        <div class="topbar-side">
+          <label class="language-switcher">
+            表示言語
+            <select id="language-select" aria-label="表示言語">
+              <option value="ja">日本語</option>
+              <option value="en">English</option>
+              <option value="ru">Русский</option>
+              <option value="zh">中文</option>
+            </select>
+          </label>
+          <div class="summary-strip" aria-live="polite">
+            <div>
+              <span>推定勝者</span>
+              <strong id="recommended-side">計算中</strong>
+            </div>
+            <div>
+              <span>勝率差</span>
+              <strong id="edge-rate">0.0%</strong>
+            </div>
+            <div>
+              <span>実測一致</span>
+              <strong id="model-accuracy">--</strong>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="control-band" aria-label="計算条件">
+      <section class="control-band is-locked" aria-label="計算条件">
         <label>
           シミュレーション回数
-          <input id="iterations" type="range" min="2000" max="60000" step="1000" value="16000" />
+          <input id="iterations" type="range" min="2000" max="60000" step="1000" value="16000" disabled />
           <output id="iterations-value">16,000</output>
         </label>
         <label>
           乱数幅
-          <input id="variance" type="range" min="5" max="35" step="1" value="16" />
+          <input id="variance" type="range" min="5" max="35" step="1" value="16" disabled />
           <output id="variance-value">16</output>
         </label>
         <label>
           実測損耗の重み
-          <input id="casualty-weight" type="range" min="0" max="100" step="5" value="55" />
+          <input id="casualty-weight" type="range" min="0" max="100" step="5" value="55" disabled />
           <output id="casualty-value">55%</output>
         </label>
         <label>
           恐竜戦力の重み
-          <input id="dino-weight" type="range" min="0" max="160" step="5" value="80" />
+          <input id="dino-weight" type="range" min="0" max="160" step="5" value="80" disabled />
           <output id="dino-value">80%</output>
         </label>
         <label class="toggle">
-          <input id="trigger-skills" type="checkbox" />
+          <input id="trigger-skills" type="checkbox" disabled />
           今回発動しない扱いのスキルを補正に入れる
         </label>
+        <p class="control-lock-note">調整値は固定中です。変更が必要な場合はCodex側で調整します。</p>
+      </section>
+
+      <section class="manual-panel" aria-labelledby="manual-title">
+        <div class="manual-head">
+          <div>
+            <p class="eyebrow">Pre-Battle Input</p>
+            <h2 id="manual-title">予想入力</h2>
+            <p class="lead">
+              動画の予想段階で見える猛獣と兵士Tier内訳だけを入れて、同じ判定モデルで1対1を試算します。
+            </p>
+          </div>
+          <div class="manual-actions">
+            <button id="manual-run" type="button">計算</button>
+            <button id="manual-sample" type="button">例を入れる</button>
+            <button id="manual-clear" type="button">クリア</button>
+          </div>
+        </div>
+
+        <div class="capture-panel" aria-label="動画とスクショから入力候補を作る">
+          <div class="capture-controls">
+            <label>
+              動画/スクショ
+              <input id="capture-file" type="file" accept="image/*,video/*" />
+            </label>
+            <label>
+              反映先
+              <select id="capture-side">
+                <option value="a">A側</option>
+                <option value="b">B側</option>
+              </select>
+            </label>
+            <label>
+              種類
+              <select id="capture-target">
+                <option value="units">兵士内訳</option>
+                <option value="dinos">猛獣</option>
+              </select>
+            </label>
+            <label>
+              OCRモード
+              <select id="capture-ocr-mode">
+                <option value="troop">兵士行</option>
+                <option value="number">数字重視</option>
+                <option value="beast">猛獣名/Lv</option>
+                <option value="raw">そのまま</option>
+              </select>
+            </label>
+            <label>
+              拡大
+              <select id="capture-scale">
+                <option value="2">2倍</option>
+                <option value="3" selected>3倍</option>
+                <option value="4">4倍</option>
+              </select>
+            </label>
+            <button id="capture-frame" type="button">現在フレーム</button>
+            <button id="capture-apply" type="button">フォームへ追加</button>
+          </div>
+          <div class="capture-grid">
+            <div class="capture-preview">
+              <video id="capture-video" controls muted playsinline></video>
+              <img id="capture-image" alt="読み込んだスクショまたは切り出しフレーム" />
+              <canvas id="capture-canvas"></canvas>
+            </div>
+            <label class="capture-text">
+              OCR/手直し候補
+              <textarea id="capture-text" rows="8" placeholder="OCR候補、または手で整えた行を入れます&#10;兵士: T7,蛮兵,67837&#10;猛獣: 怪力コング,65,5,5/5/5"></textarea>
+            </label>
+          </div>
+          <p id="capture-note" class="capture-note">OCRは精度不足のため主導線から外しました。ここは動画/スクショを表示し、見えた数値を下のクイック追加へ入れる補助として使います。</p>
+        </div>
+
+        <div class="quick-panel" aria-label="見えた数値を素早く追加する">
+          <div class="quick-row">
+            <label>
+              追加先
+              <select id="quick-side">
+                <option value="a">A側</option>
+                <option value="b">B側</option>
+              </select>
+            </label>
+            <label>
+              Tier
+              <select id="quick-tier">
+                <option value="10">T10</option>
+                <option value="9">T9</option>
+                <option value="8" selected>T8</option>
+                <option value="7">T7</option>
+                <option value="6">T6</option>
+                <option value="5">T5</option>
+                <option value="4">T4</option>
+                <option value="3">T3</option>
+                <option value="2">T2</option>
+                <option value="1">T1</option>
+              </select>
+            </label>
+            <label>
+              兵種
+              <select id="quick-type">
+                <option value="蛮兵">蛮兵</option>
+                <option value="騎兵">騎兵</option>
+                <option value="射兵">射兵</option>
+                <option value="巨獣">巨獣</option>
+              </select>
+            </label>
+            <label>
+              兵士数
+              <input id="quick-soldiers" type="number" inputmode="numeric" min="1" placeholder="67837" />
+            </label>
+            <button id="quick-add-unit" type="button">兵士を追加</button>
+          </div>
+
+          <div class="quick-row">
+            <label>
+              猛獣名
+              <input id="quick-dino-name" type="text" placeholder="怪力コング" list="beast-name-list" />
+              <datalist id="beast-name-list">
+                <option value="怪力コング"></option>
+                <option value="暗黒レックス"></option>
+                <option value="暴王レックス"></option>
+                <option value="鉱石レックス"></option>
+                <option value="覇王タイガー"></option>
+                <option value="黄棘レックス"></option>
+                <option value="ヴェロキラプトル"></option>
+              </datalist>
+            </label>
+            <label>
+              Lv
+              <input id="quick-dino-level" type="number" inputmode="numeric" min="1" placeholder="65" />
+            </label>
+            <label>
+              星
+              <select id="quick-dino-stars">
+                <option value="5">★5</option>
+                <option value="4">★4</option>
+                <option value="3" selected>★3</option>
+                <option value="2">★2</option>
+                <option value="1">★1</option>
+              </select>
+            </label>
+            <label>
+              スキルLv
+              <input id="quick-dino-skills" type="text" placeholder="5/5/5" />
+            </label>
+            <button id="quick-add-dino" type="button">猛獣を追加</button>
+          </div>
+          <p id="quick-note" class="capture-note">Enterで兵士数を追加できます。動画を見ながら、Tier・兵種・数だけを連続で入れる想定です。</p>
+        </div>
+
+        <div class="manual-grid">
+          <section class="manual-side manual-a" aria-label="A側入力">
+            <label>
+              A側 名前
+              <input id="manual-a-name" type="text" placeholder="例: Skip60" />
+            </label>
+            <label>
+              A側 猛獣
+              <textarea id="manual-a-dinos" rows="4" placeholder="1行に1体: 猛獣名,Lv,星,スキルLv&#10;例: 怪力コング,65,5,5/5/5"></textarea>
+            </label>
+            <label>
+              A側 兵士内訳
+              <textarea id="manual-a-units" rows="8" placeholder="1行に1兵種: Tier,兵種,数&#10;例: T7,蛮兵,67837&#10;T8,蛮兵,36080&#10;T9,騎兵,50000"></textarea>
+            </label>
+          </section>
+
+          <section class="manual-side manual-b" aria-label="B側入力">
+            <label>
+              B側 名前
+              <input id="manual-b-name" type="text" placeholder="例: AssassinJohn" />
+            </label>
+            <label>
+              B側 猛獣
+              <textarea id="manual-b-dinos" rows="4" placeholder="1行に1体: 猛獣名,Lv,星,スキルLv&#10;例: 鉱石レックス,54,3,6/2/2"></textarea>
+            </label>
+            <label>
+              B側 兵士内訳
+              <textarea id="manual-b-units" rows="8" placeholder="1行に1兵種: Tier,兵種,数&#10;例: T8,騎兵,40000&#10;T9,射兵,52000"></textarea>
+            </label>
+          </section>
+        </div>
+
+        <p id="manual-error" class="manual-error" role="alert"></p>
+        <div id="manual-result" class="manual-result" aria-live="polite"></div>
       </section>
 
       <section class="outcome-grid">
@@ -150,6 +345,11 @@
       <div class="unit-bars"></div>
     </template>
 
+    <script src="./i18n.js"></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/tesseract.min.js"
+      onerror="this.onerror=null;this.src='./node_modules/tesseract.js/dist/tesseract.min.js';"
+    ></script>
     <script src="./app.js"></script>
   </body>
 </html>

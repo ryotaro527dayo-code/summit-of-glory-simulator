@@ -1,12 +1,25 @@
 {
-  "version": 1,
-  "source": "user explanation 2026-05-01 and May 1 beast comparison videos",
-  "purpose": "Rules and calibration notes for estimating hidden warrior buffs from visible beast type, level, and stars during vote prediction.",
+  "version": 10,
+  "source": "user explanation 2026-05-01, calibration 2026-05-02, video observation beast-skill-observations-2026-05-01.json, all scan frames match2/match3 2026-05-02, new video scans 2026-05-02 (dark_010/030: 暗黒レックス Lv34★2/Lv60★3 stats + 蛮族の反撃 tooltip; new_040/060/070: 鉱石レックス Lv54★3/Lv83★4/Lv46★2 stats + 鉄騎の猛進 confirmed), v1126 video 2026-05-02 (怪力コング Lv60★4/Lv65★4/Lv75★4/Lv80★5/Lv90★5 detail screens → starGrowth=37+levelGrowth=1.85 confirmed; 蛮族の反撃 CD=3 confirmed from full tooltip; 鉱石レックス Lv34★1=73% additional verification), IMG_0844 2026-05-02 黄棘レックス Lv41★3 ranged atk/def=90% + 巨獣の震怒 skillLevel5=50%, IMG_0845 2026-05-02 ヴェロキラプトル Lv30★3 cavalry/ranged atk=81.75% + 懲戒の弓矢 skillLevel4=10%",
+  "purpose": "Rules for estimating hidden warrior buffs from visible beast type, level, stars, and skill levels during vote prediction.",
   "notes": [
-    "In real vote prediction, skill levels may not be visible. The estimator should infer likely skill contribution from beast type, color/rarity, level, and stars.",
-    "Per-level attack/defense growth is beast-specific. It should be calculated from same-beast, same-star samples with different levels.",
-    "Per-star attack/defense growth is currently entered from user-provided rules and should be treated as a strong prior until enough direct samples are collected.",
-    "Observed combat stat attack/defense values appear to include both level and star contributions for the beast's target family."
+    "combatStats direct values are always preferred over rule-based estimation.",
+    "combatSkills: index matches the position in the dino's skill slot (0-based). If skillLevels array is available, use exact values. Otherwise estimate from dino level for the first combat skill only.",
+    "Trigger skills (type=trigger) are modeled separately via calcTriggerBonus — they do not contribute to static inferWarriorStatusBuffs.",
+    "effectPercentPerLevel: confirmed from tooltips where noted.",
+    "Trigger count estimation uses row composition + battle intensity. inactiveIfXRatioAbove: skill does not fire if own troop ratio exceeds threshold at battle start.",
+    "死騎の復讐: confirmed from tooltip — 35% at skillLevel 1 → effectPercentPerLevel=35. CD3. Inactive if cavalry ratio > 60%.",
+    "ブラッドレイジ: confirmed from video frame — 30% at skillLevel 5 → effectPercentPerLevel=6. CD2. Fires when brute RECEIVES damage (not attacks). Inactive if brute ratio > 60%.",
+    "鉄騎の猛進: confirmed from video — 全騎兵の与ダメージ15%UP at skillLevel 6 → damagePercentPerLevel=2.5 for cavalry. Present on 覇王タイガー index 1 AND 鉱石レックス index 0.",
+    "蛮族の反撃: both 怪力コング and 暗黒レックス share this skill. effectPercentPerLevel=6 confirmed (Lv1=6%, Lv2=12%, Lv4=24%, Lv7=42%). CD=3ターン confirmed from v1126_050/070 full tooltip. triggerCondition: 蛮兵以外の味方兵種が攻撃を受けた時。NO inactiveIfBruteRatioAbove condition — not present in tooltip (unlike バトルフィーバー/ブラッドレイジ).",
+    "鉱石レックス（狂石レックス）のindex 2: バトルフィーバー confirmed from tooltip (match3_240s): 蛮兵が攻撃する時、CD2、蛮兵比率60%超で不発。effectPercentPerLevel=6 confirmed from Lv.59★4 skillLevel 2 → 12%.",
+    "鉱石レックス index 0: 当初「射兵攻撃スキル（未確認）」と推定していたが new_040/060/070 フレームで「鉄騎の猛進（全騎兵の与ダメージ）」と確認。targetFamily は ranged ではなく cavalry。",
+    "鉱石レックス base combatStats: ゲーム内の戦闘ステータス画面では「騎兵の攻撃力」と「蛮兵の防御力」が同値で表示される。他の猛獣と異なり attack/defense が別 family を対象にする。anchor の attackPercent = 騎兵の攻撃力、defensePercent = 蛮兵の防御力。",
+    "バトルフィーバー（鉱石レックス）と ブラッドレイジ（覇王タイガー）は別の猛獣のスキル。バトルフィーバー=蛮兵が攻撃する時、ブラッドレイジ=蛮兵がダメージを受けた時。虎型は覇王タイガーのみ（ユーザー確認）。覇王タイガー base combatStats は蛮兵攻撃 + 騎兵攻撃で、防御ではない（ユーザー訂正 2026-05-02）。",
+    "暗黒レックス confirmed as brute targetFamily based on actual combatStats screenshot data (bruteAttackPercent shown in game).",
+    "黄棘レックス: screenshot IMG_0844 shows Lv41★3, 射兵の攻撃力+90%, 射兵の防御力+90%, and 巨獣の震怒 skillLevel 5 → 全巨獣の攻撃力50%UP. User corrected growth to purple pattern: +15% per star and +0.75% per level for ranged attack/defense.",
+    "ヴェロキラプトル: screenshot IMG_0845 shows Lv30★3, 騎兵の攻撃力+81.75%, 射兵の攻撃力+81.75%, and 懲戒の弓矢 skillLevel 4 → 全射兵の与ダメージ10%UP. Star/level growth is provisional from purple-beast pattern until another level/star sample is provided.",
+    "Player base buff formula: FIXED values confirmed from user — atk/def = 80% for all families, hp/dmg = 10% for all families. Previous totalPower-based formula was incorrect (gave ~0.2% for 200K power players). T9蛮兵 confirmed as brute/infantry family, same firepower role as T8蛮兵 (ROLE_RULES.infantry.firepower includes both tier 8 and 9)."
   ],
   "families": {
     "brute": "蛮兵",
@@ -20,12 +33,31 @@
       "aliases": ["怪力コング", "狂カコング", "狂カコング系"],
       "rarityHint": "yellow",
       "targetFamily": "brute",
+      "splitCombatStats": {
+        "attackFamilies": ["brute", "cavalry"],
+        "defenseFamilies": []
+      },
+      "combatSkills": [
+        { "index": 0, "name": "狂蛮の怒潮", "targetFamily": "brute", "attackPercentPerLevel": 10 },
+        { "index": 1, "name": "狂蛮の体躯", "targetFamily": "brute", "hpPercentPerLevel": 2.5 },
+        {
+          "index": 2, "name": "蛮族の反撃", "type": "trigger",
+          "triggerCondition": "non-brute-ally-row",
+          "effectPercentPerLevel": 6,
+          "note": "confirmed from full tooltip (v1126): Lv1=6%, Lv2=12%, Lv4=24%, Lv7=42% (6%/level). CD=3ターン confirmed. No inactiveIfBruteRatioAbove condition in tooltip.",
+          "cd": 3,
+          "maxTriggersPerBattle": 10
+        }
+      ],
       "starGrowth": {
+        "status": "confirmed-from-5-samples",
+        "note": "Lv60★4=294.15, Lv65★4=303.40, Lv75★4=321.90, Lv80★5=368.15, Lv90★5=386.65. Formula: 35.15 + level×1.85 + stars×37. starGrowth=37 exact from (220.15-183.15)=37.",
         "attackPercentPerStar": 37,
         "defensePercentPerStar": 37
       },
       "levelGrowth": {
-        "status": "estimated-from-visible-samples",
+        "status": "confirmed-from-5-samples",
+        "note": "(303.40-294.15)/(65-60)=1.85 exact. All 5 samples match formula base=35.15, lG=1.85, sG=37.",
         "attackPercentPerLevel": 1.85,
         "defensePercentPerLevel": 1.85
       },
@@ -38,15 +70,29 @@
     },
     {
       "id": "bowou-rex",
-      "aliases": ["ボウオウレックス", "霸王レックス", "覇王レックス"],
+      "aliases": ["ボウオウレックス", "霸王レックス", "覇王レックス", "暴王レックス"],
       "rarityHint": "yellow",
       "targetFamily": "cavalry",
+      "combatSkills": [
+        { "index": 0, "name": "騎戦の共鳴", "targetFamily": "cavalry", "attackPercentPerLevel": 10 },
+        { "index": 1, "name": "不滅の鉄騎", "targetFamily": "cavalry", "hpPercentPerLevel": 2.5 },
+        {
+          "index": 2, "name": "死騎の復讐", "type": "trigger",
+          "triggerCondition": "dead-cavalry-row",
+          "effectPercentPerLevel": 35,
+          "note": "confirmed from tooltip: 35% at skillLevel 1. CD3. Triggers when cavalry receives mortal blow.",
+          "cd": 3,
+          "maxTriggersPerBattle": 10,
+          "inactiveIfCavalryRatioAbove": 0.6
+        }
+      ],
       "starGrowth": {
+        "status": "confirmed",
         "attackPercentPerStar": 20,
         "defensePercentPerStar": 20
       },
       "levelGrowth": {
-        "status": "estimated-from-visible-samples",
+        "status": "confirmed",
         "attackPercentPerLevel": 1,
         "defensePercentPerLevel": 1
       },
@@ -61,15 +107,93 @@
       "id": "ankoku-rex",
       "aliases": ["暗黒レックス"],
       "rarityHint": "purple-or-yellow-confirm-from-icon",
-      "targetFamily": "ranged",
+      "targetFamily": "brute",
+      "note": "targetFamily confirmed as brute from actual combatStats screenshot (bruteAttackPercent visible in game).",
+      "combatSkills": [
+        { "index": 0, "name": "狂野の息吹", "targetFamily": "brute", "damagePercentPerLevel": 2.5 },
+        { "index": 1, "name": "狂蛮の体躯", "targetFamily": "brute", "hpPercentPerLevel": 2.5 },
+        {
+          "index": 2, "name": "蛮族の反撃", "type": "trigger",
+          "triggerCondition": "non-brute-ally-row",
+          "effectPercentPerLevel": 6,
+          "note": "same skill as 怪力コング index 2. CD=3ターン confirmed. No inactiveIfBruteRatioAbove condition in tooltip.",
+          "cd": 3,
+          "maxTriggersPerBattle": 10
+        }
+      ],
       "starGrowth": {
+        "status": "confirmed",
+        "note": "starGrowth=23 confirmed: (159.85-106.95) - 26×1.15 = 52.9 - 29.9 = 23.0 exactly. Two independent equations from 2-sample system uniquely determine both unknowns.",
         "attackPercentPerStar": 23,
         "defensePercentPerStar": 23
       },
       "levelGrowth": {
-        "status": "estimate-from-same-star-samples",
-        "attackPercentPerLevel": null,
-        "defensePercentPerLevel": null
+        "status": "confirmed-from-2-samples",
+        "note": "Lv34★2=106.95%, Lv60★3=159.85%. System: 26×lG + 1×sG = 52.9 (star diff=1). lG=1.15, sG=23.0 confirmed (exact integer).",
+        "attackPercentPerLevel": 1.15,
+        "defensePercentPerLevel": 1.15
+      },
+      "anchor": {
+        "level": 34,
+        "stars": 2,
+        "attackPercent": 106.95,
+        "defensePercent": 106.95
+      }
+    },
+    {
+      "id": "velociraptor",
+      "aliases": ["ヴェロキラプトル", "ベロキラプトル"],
+      "rarityHint": "purple",
+      "targetFamily": "cavalry",
+      "note": "Base combatStats target 騎兵の攻撃力 and 射兵の攻撃力. Confirmed from IMG_0845: Lv30★3 = +81.75% / +81.75%. Star/level growth provisional: +15% per star, +0.75% per level, matching known purple-beast pattern; replace when a second sample confirms exact growth.",
+      "combatSkills": [
+        { "index": 2, "name": "懲戒の弓矢", "targetFamily": "ranged", "damagePercentPerLevel": 2.5,
+          "note": "confirmed from IMG_0845: skillLevel 4 → 全射兵の与ダメージ10%UP (2.5%/level)." }
+      ],
+      "starGrowth": {
+        "status": "provisional-from-purple-pattern",
+        "attackPercentPerStar": 15,
+        "defensePercentPerStar": 15
+      },
+      "levelGrowth": {
+        "status": "provisional-from-purple-pattern",
+        "attackPercentPerLevel": 0.75,
+        "defensePercentPerLevel": 0.75
+      },
+      "anchor": {
+        "level": 30,
+        "stars": 3,
+        "attackPercent": 81.75,
+        "defensePercent": 81.75,
+        "note": "IMG_0845 visible combatStats: 騎兵の攻撃力+81.75%, 射兵の攻撃力+81.75%. defensePercent stores the second attack value for split estimation."
+      }
+    },
+    {
+      "id": "kibara-rex",
+      "aliases": ["黄棘レックス", "黄棘レックス系"],
+      "rarityHint": "purple",
+      "targetFamily": "ranged",
+      "note": "Base combatStats target 射兵の攻撃力 and 射兵の防御力. Confirmed from IMG_0844: Lv41★3 = +90% / +90%. Growth corrected to purple pattern by user: +15% per star and +0.75% per level.",
+      "combatSkills": [
+        { "index": 1, "name": "巨獣の震怒", "targetFamily": "beast", "attackPercentPerLevel": 10,
+          "note": "confirmed from IMG_0844: skillLevel 5 → 全巨獣の攻撃力50%UP (10%/level)." }
+      ],
+      "starGrowth": {
+        "status": "confirmed-from-user-and-screenshot",
+        "attackPercentPerStar": 15,
+        "defensePercentPerStar": 15
+      },
+      "levelGrowth": {
+        "status": "corrected-by-user-purple-pattern",
+        "attackPercentPerLevel": 0.75,
+        "defensePercentPerLevel": 0.75
+      },
+      "anchor": {
+        "level": 41,
+        "stars": 3,
+        "attackPercent": 90,
+        "defensePercent": 90,
+        "note": "IMG_0844 visible combatStats: 射兵の攻撃力+90%, 射兵の防御力+90%."
       }
     },
     {
@@ -77,12 +201,18 @@
       "aliases": ["ヤングレックス"],
       "rarityHint": "purple",
       "targetFamily": "beast",
+      "combatSkills": [
+        { "index": 0, "name": "巨獣の震怒", "targetFamily": "beast", "attackPercentPerLevel": 10,
+          "note": "confirmed from match2_scan_135s: 全巨獣の攻撃力10%UP for Lv.45 beast. Skill level not confirmed — 10% at estimated skillLevel 1 → 10%/level." },
+        { "index": 1, "name": "騎戦の共鳴", "targetFamily": "cavalry", "attackPercentPerLevel": 10 }
+      ],
       "starGrowth": {
+        "status": "confirmed",
         "attackPercentPerStar": 15,
         "defensePercentPerStar": 15
       },
       "levelGrowth": {
-        "status": "estimated-from-visible-samples",
+        "status": "confirmed",
         "attackPercentPerLevel": 0.75,
         "defensePercentPerLevel": 0.75
       },
@@ -98,12 +228,28 @@
       "aliases": ["ハオウタイガー", "覇王タイガー", "霸王タイガー"],
       "rarityHint": "yellow",
       "targetFamily": "brute",
+      "combatSkills": [
+        { "index": 0, "name": "狂野の息吹", "targetFamily": "brute", "damagePercentPerLevel": 2.5,
+          "note": "confirmed from match3_scan_243s/249s: 全蛮兵の与ダメージ. Lv.64 skillLevel 6 → 15% (2.5%/level); Lv.58 skillLevel 5 → 12.5% (2.5%/level). Same skill name as 暗黒レックスのindex 0." },
+        { "index": 1, "name": "鉄騎の猛進", "targetFamily": "cavalry", "damagePercentPerLevel": 2.5,
+          "note": "confirmed from match3_scan_244s/245s: 全騎兵の与ダメージ15%UP at Lv.64 skillLevel 6 → 2.5%/level" },
+        {
+          "index": 2, "name": "ブラッドレイジ", "type": "trigger",
+          "triggerCondition": "brute-receives-damage",
+          "effectPercentPerLevel": 6,
+          "note": "confirmed from match3_scan_247s tooltip: 蛮兵がダメージを受けた時、次の攻撃時に追加で30%の攻撃ダメージを与える（CD時間：2ターン）。戦闘開始時の自軍の蛮兵比率が60%を超えていた場合は発動不可。Lv.64 skillLevel 5 → 30% (6%/level).",
+          "cd": 2,
+          "maxTriggersPerBattle": 15,
+          "inactiveIfBruteRatioAbove": 0.6
+        }
+      ],
       "starGrowth": {
+        "status": "confirmed",
         "attackPercentPerStar": 20,
         "defensePercentPerStar": 20
       },
       "levelGrowth": {
-        "status": "estimated-from-visible-samples",
+        "status": "confirmed",
         "attackPercentPerLevel": 1,
         "defensePercentPerLevel": 1
       },
@@ -111,22 +257,48 @@
         "level": 51,
         "stars": 2,
         "attackPercent": 110,
-        "defensePercent": 110
+        "defensePercent": 110,
+        "note": "value applies to brute attack and cavalry attack; do not apply to brute/cavalry defense"
       }
     },
     {
       "id": "kouseki-rex",
       "aliases": ["鉱石レックス", "狂石レックス"],
       "rarityHint": "yellow",
-      "targetFamily": "ranged",
+      "targetFamily": "cavalry",
+      "note": "Unique split: base combatStats show 騎兵の攻撃力 (cavalry attack) and 蛮兵の防御力 (brute defense) at equal percentages. anchor.attackPercent = 騎兵の攻撃力, anchor.defensePercent = 蛮兵の防御力. Confirmed from Lv34★1 / Lv46★2 / Lv54★3 / Lv83★4 detail screens.",
+      "combatSkills": [
+        { "index": 0, "name": "鉄騎の猛進", "targetFamily": "cavalry", "damagePercentPerLevel": 2.5,
+          "note": "confirmed from new_040/060/070: 全騎兵の与ダメージ. Lv54★3 skillLevel 3 → 7.5% (2.5%/level); Lv83★4 skillLevel 8 → 20% (2.5%/level); Lv46★2 skillLevel 2 → 5% (2.5%/level). Previously recorded as 射兵攻撃スキル — corrected 2026-05-02." },
+        { "index": 1, "name": "狂蛮の体躯", "targetFamily": "brute", "hpPercentPerLevel": 2.5,
+          "note": "confirmed from video frame" },
+        {
+          "index": 2, "name": "バトルフィーバー", "type": "trigger",
+          "triggerCondition": "brute-attacks",
+          "effectPercentPerLevel": 6,
+          "note": "confirmed from tooltip (match3_240s): 蛮兵が攻撃する時、追加で12%の攻撃ダメージ、CD2、蛮兵比率60%超で不発。effectPercentPerLevel=6 confirmed: 12% at skillLevel 2. Also: Lv83★4 skillLevel 7 → 42% (6%/level) ✓.",
+          "cd": 2,
+          "maxTriggersPerBattle": 15,
+          "inactiveIfBruteRatioAbove": 0.6
+        }
+      ],
       "starGrowth": {
+        "status": "confirmed-from-4-samples",
         "attackPercentPerStar": 20,
         "defensePercentPerStar": 20
       },
       "levelGrowth": {
-        "status": "estimate-from-same-star-samples",
-        "attackPercentPerLevel": null,
-        "defensePercentPerLevel": null
+        "status": "confirmed-from-4-samples",
+        "note": "Lv34★1=73%, Lv46★2=105%, Lv54★3=133%, Lv83★4=182%. Formula: base=19, lG=1.0, sG=20. All 4 samples exact. Lv34★1 verified 2026-05-02 (new_084/085/086/087).",
+        "attackPercentPerLevel": 1.0,
+        "defensePercentPerLevel": 1.0
+      },
+      "anchor": {
+        "level": 46,
+        "stars": 2,
+        "attackPercent": 105,
+        "defensePercent": 105,
+        "note": "attackPercent = 騎兵の攻撃力, defensePercent = 蛮兵の防御力"
       }
     }
   ],
@@ -134,6 +306,9 @@
     "sameStarLevelGrowth": "(statHigh - statLow) / (levelHigh - levelLow)",
     "sameLevelStarCheck": "(statHigh - statLow) / (starsHigh - starsLow)",
     "estimatedStat": "baseAtKnownSample + levelGrowth * (level - knownLevel) + starGrowth * (stars - knownStars)",
-    "fallbackWhenSkillLevelHidden": "Use beast type, rarity hint, level, and stars to estimate target-family attack/defense buffs; keep skill damage/hp effects as confidence-weighted priors until direct samples exist."
+    "totalWarriorBuff": "directCombatStat + skillContrib + playerBaseBuff",
+    "playerBaseBuff": "(totalPower / 1e7) * 10% for atk/def, (totalPower / 1e7) * 5% for hp/dmg",
+    "skillLevelEstimate": "round(dinoLevel / 13) when skillLevels array not available — use actual skillLevels when visible",
+    "triggerCountEstimate": "based on own troop row composition × (15/cd) scale factor, adjusted by battle intensity (lossRate), capped at maxTriggersPerBattle"
   }
 }

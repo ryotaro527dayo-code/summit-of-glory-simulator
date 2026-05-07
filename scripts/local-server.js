@@ -11,6 +11,8 @@ const types = {
   ".json": "application/json; charset=utf-8",
   ".jpg": "image/jpeg",
   ".png": "image/png",
+  ".wasm": "application/wasm",
+  ".gz": "application/gzip",
 };
 
 http

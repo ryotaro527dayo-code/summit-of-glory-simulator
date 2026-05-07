@@ -26,7 +26,8 @@ body {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 
@@ -42,6 +43,30 @@ select {
   gap: 24px;
   align-items: end;
   padding: 24px 0;
+}
+
+.topbar-side {
+  display: grid;
+  gap: 12px;
+  justify-items: end;
+}
+
+.language-switcher {
+  display: grid;
+  gap: 6px;
+  min-width: 180px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.language-switcher select {
+  min-height: 40px;
+  width: 100%;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text);
+  background: #101319;
 }
 
 .eyebrow {
@@ -75,11 +100,247 @@ h1 {
 .summary-strip,
 .outcome-grid,
 .control-band,
+.manual-panel,
 .match-card,
 .model-notes {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--panel);
+}
+
+.manual-panel {
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.manual-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 18px;
+  align-items: end;
+  margin-bottom: 16px;
+}
+
+.manual-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text);
+  background: #101319;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #222630;
+}
+
+#manual-run {
+  border-color: var(--gold);
+  color: #111319;
+  background: var(--gold);
+}
+
+#manual-run:hover {
+  background: #e5b95f;
+}
+
+.manual-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.capture-panel {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  margin-bottom: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #14171d;
+}
+
+.capture-controls {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.2fr) minmax(82px, 0.38fr) minmax(100px, 0.45fr) minmax(110px, 0.5fr) minmax(76px, 0.34fr) repeat(3, auto);
+  gap: 10px;
+  align-items: end;
+}
+
+.capture-controls label,
+.capture-text {
+  display: grid;
+  gap: 7px;
+}
+
+.capture-controls input,
+.capture-controls select {
+  min-height: 40px;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text);
+  background: #101319;
+}
+
+.capture-controls input {
+  padding: 8px;
+}
+
+.capture-controls select {
+  padding: 0 10px;
+}
+
+.capture-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.8fr) 1fr;
+  gap: 12px;
+}
+
+.capture-preview {
+  min-height: 220px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #0d1015;
+}
+
+.capture-preview video,
+.capture-preview img,
+.capture-preview canvas {
+  display: none;
+  width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+  background: #0d1015;
+}
+
+.capture-preview .is-visible {
+  display: block;
+}
+
+.capture-text textarea {
+  min-height: 220px;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text);
+  background: #101319;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.capture-note {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.quick-panel {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  margin-bottom: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #11141a;
+}
+
+.quick-row {
+  display: grid;
+  grid-template-columns: minmax(80px, 0.45fr) minmax(80px, 0.42fr) minmax(96px, 0.48fr) minmax(140px, 0.8fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.quick-row label {
+  display: grid;
+  gap: 7px;
+}
+
+.quick-row input,
+.quick-row select {
+  min-height: 40px;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text);
+  background: #101319;
+}
+
+.quick-row input {
+  padding: 8px 10px;
+}
+
+.quick-row select {
+  padding: 0 10px;
+}
+
+.manual-side {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+}
+
+.manual-side label {
+  display: grid;
+  gap: 7px;
+}
+
+.manual-side input,
+.manual-side textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text);
+  background: #101319;
+}
+
+.manual-side input {
+  min-height: 40px;
+  padding: 8px 10px;
+}
+
+.manual-side textarea {
+  min-height: 104px;
+  padding: 10px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.manual-a {
+  border-top: 4px solid var(--red);
+}
+
+.manual-b {
+  border-top: 4px solid var(--blue);
+}
+
+.manual-error {
+  min-height: 20px;
+  margin-top: 12px;
+  color: #f1b0aa;
+  font-size: 14px;
+}
+
+.manual-result {
+  margin-top: 12px;
+}
+
+.manual-result:empty {
+  display: none;
 }
 
 .summary-strip {
@@ -119,6 +380,22 @@ output {
   align-items: center;
   padding: 16px;
   margin-bottom: 16px;
+}
+
+.control-band.is-locked {
+  align-items: start;
+}
+
+.control-band input:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.control-lock-note {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 input[type="range"] {
@@ -312,6 +589,44 @@ input[type="range"] {
   align-items: center;
 }
 
+.role-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--line);
+}
+
+.role-summary div {
+  min-width: 0;
+  padding: 9px;
+  background: #181b22;
+}
+
+.role-summary strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.death-order-row {
+  background: #141820;
+  border-top: 1px solid var(--line);
+}
+
+.death-order-row span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.death-order-row strong {
+  color: var(--red);
+}
+
 .bar-track {
   height: 9px;
   border-radius: 999px;
@@ -360,6 +675,11 @@ input[type="range"] {
 @media (max-width: 980px) {
   .topbar,
   .control-band,
+  .manual-head,
+  .manual-grid,
+  .capture-controls,
+  .capture-grid,
+  .quick-row,
   .outcome-grid,
   .duel-grid,
   .explain-grid {
@@ -368,6 +688,10 @@ input[type="range"] {
 
   .summary-strip {
     min-width: 0;
+  }
+
+  .topbar-side {
+    justify-items: stretch;
   }
 
   .summary-strip div,
