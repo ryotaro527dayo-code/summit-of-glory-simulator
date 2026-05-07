@@ -87,60 +87,6 @@
           </div>
         </div>
 
-        <div class="capture-panel" aria-label="動画とスクショから入力候補を作る">
-          <div class="capture-controls">
-            <label>
-              動画/スクショ
-              <input id="capture-file" type="file" accept="image/*,video/*" />
-            </label>
-            <label>
-              反映先
-              <select id="capture-side">
-                <option value="a">A側</option>
-                <option value="b">B側</option>
-              </select>
-            </label>
-            <label>
-              種類
-              <select id="capture-target">
-                <option value="units">兵士内訳</option>
-                <option value="dinos">猛獣</option>
-              </select>
-            </label>
-            <label>
-              OCRモード
-              <select id="capture-ocr-mode">
-                <option value="troop">兵士行</option>
-                <option value="number">数字重視</option>
-                <option value="beast">猛獣名/Lv</option>
-                <option value="raw">そのまま</option>
-              </select>
-            </label>
-            <label>
-              拡大
-              <select id="capture-scale">
-                <option value="2">2倍</option>
-                <option value="3" selected>3倍</option>
-                <option value="4">4倍</option>
-              </select>
-            </label>
-            <button id="capture-frame" type="button">現在フレーム</button>
-            <button id="capture-apply" type="button">フォームへ追加</button>
-          </div>
-          <div class="capture-grid">
-            <div class="capture-preview">
-              <video id="capture-video" controls muted playsinline></video>
-              <img id="capture-image" alt="読み込んだスクショまたは切り出しフレーム" />
-              <canvas id="capture-canvas"></canvas>
-            </div>
-            <label class="capture-text">
-              OCR/手直し候補
-              <textarea id="capture-text" rows="8" placeholder="OCR候補、または手で整えた行を入れます&#10;兵士: T7,蛮兵,67837&#10;猛獣: 怪力コング,65,5,5/5/5"></textarea>
-            </label>
-          </div>
-          <p id="capture-note" class="capture-note">OCRは精度不足のため主導線から外しました。ここは動画/スクショを表示し、見えた数値を下のクイック追加へ入れる補助として使います。</p>
-        </div>
-
         <div class="quick-panel" aria-label="見えた数値を素早く追加する">
           <div class="quick-row">
             <label>
@@ -346,10 +292,6 @@
     </template>
 
     <script src="./i18n.js"></script>
-    <script
-      src="https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/tesseract.min.js"
-      onerror="this.onerror=null;this.src='./node_modules/tesseract.js/dist/tesseract.min.js';"
-    ></script>
     <script src="./app.js"></script>
   </body>
 </html>

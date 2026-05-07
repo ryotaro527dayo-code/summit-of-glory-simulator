@@ -158,87 +158,6 @@ button:hover {
   gap: 16px;
 }
 
-.capture-panel {
-  display: grid;
-  gap: 12px;
-  padding: 14px;
-  margin-bottom: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: #14171d;
-}
-
-.capture-controls {
-  display: grid;
-  grid-template-columns: minmax(220px, 1.2fr) minmax(82px, 0.38fr) minmax(100px, 0.45fr) minmax(110px, 0.5fr) minmax(76px, 0.34fr) repeat(3, auto);
-  gap: 10px;
-  align-items: end;
-}
-
-.capture-controls label,
-.capture-text {
-  display: grid;
-  gap: 7px;
-}
-
-.capture-controls input,
-.capture-controls select {
-  min-height: 40px;
-  width: 100%;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  color: var(--text);
-  background: #101319;
-}
-
-.capture-controls input {
-  padding: 8px;
-}
-
-.capture-controls select {
-  padding: 0 10px;
-}
-
-.capture-grid {
-  display: grid;
-  grid-template-columns: minmax(260px, 0.8fr) 1fr;
-  gap: 12px;
-}
-
-.capture-preview {
-  min-height: 220px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: #0d1015;
-}
-
-.capture-preview video,
-.capture-preview img,
-.capture-preview canvas {
-  display: none;
-  width: 100%;
-  max-height: 420px;
-  object-fit: contain;
-  background: #0d1015;
-}
-
-.capture-preview .is-visible {
-  display: block;
-}
-
-.capture-text textarea {
-  min-height: 220px;
-  width: 100%;
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  color: var(--text);
-  background: #101319;
-  resize: vertical;
-  line-height: 1.45;
-}
-
 .capture-note {
   color: var(--muted);
   font-size: 13px;
@@ -677,8 +596,6 @@ input[type="range"] {
   .control-band,
   .manual-head,
   .manual-grid,
-  .capture-controls,
-  .capture-grid,
   .quick-row,
   .outcome-grid,
   .duel-grid,

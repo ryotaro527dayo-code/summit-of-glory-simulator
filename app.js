@@ -1894,9 +1894,6 @@ async function loadData() {
 $("#manual-run").addEventListener("click", runManualPrediction);
 $("#manual-sample").addEventListener("click", fillManualSample);
 $("#manual-clear").addEventListener("click", clearManualInput);
-$("#capture-file").addEventListener("change", loadCaptureFile);
-$("#capture-frame").addEventListener("click", captureCurrentFrame);
-$("#capture-apply").addEventListener("click", applyCaptureText);
 $("#quick-add-unit").addEventListener("click", addQuickUnit);
 $("#quick-add-dino").addEventListener("click", addQuickDino);
 $("#quick-soldiers").addEventListener("keydown", (event) => {
