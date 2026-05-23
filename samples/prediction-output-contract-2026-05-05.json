@@ -1,0 +1,72 @@
+{
+  "id": "prediction-output-contract-2026-05-05",
+  "version": 1,
+  "purpose": "Required output fields for all future pre-battle predictions and prediction-only analysis.",
+  "appliesWhen": [
+    "予想情報だけで",
+    "結果情報と総合バフは除外",
+    "normal pre-battle prediction",
+    "result video used only as prediction-stage source"
+  ],
+  "strictRules": {
+    "mustIncludePowerDeltaPrediction": true,
+    "powerDeltaPredictionIsNeverOptional": true,
+    "excludeResultInfo": true,
+    "excludeAggregateBuffScreen": true,
+    "useOnlyPredictionVisibleInfo": true,
+    "mustPersistUserMandatoryRulesToJson": true
+  },
+  "persistenceRules": [
+    "When the user says a prediction/simulation rule is mandatory using words such as 必ず, 必須, 絶対, or always, do not keep it only as a chat-level rule.",
+    "Persist mandatory rules to an appropriate JSON contract or calibration file so the rule survives recovery and future simulator work.",
+    "If the mandatory rule affects prediction output format, add it to this prediction-output contract JSON.",
+    "If the mandatory rule affects beast stats, troop rules, calibration samples, or simulator coefficients, add it to the corresponding JSON data file and mention the file in WORKLOG.md."
+  ],
+  "requiredPredictionOutput": [
+    "winner",
+    "winProbabilityRange",
+    "powerDeltaPredictionA",
+    "powerDeltaPredictionB",
+    "powerDeltaCenterA",
+    "powerDeltaCenterB",
+    "mainExpectedDeathRowsOrFamilies",
+    "randomVarianceNotes",
+    "beastIconNameEstimates",
+    "beastLevelStars",
+    "estimatedBeastBuffValues",
+    "troopTierRoleSummary"
+  ],
+  "powerDeltaRules": [
+    "Power delta prediction must be shown for both sides in every prediction response.",
+    "Power delta is estimated from predicted deaths by tier/family using unitReference.stats.power.",
+    "Upper bound must not exceed full-wipe power: sum(initial soldiers by tier * tier power).",
+    "Low/high range and center value should be shown when enough troop rows are visible.",
+    "If some initial rows are missing, still provide a provisional range and clearly mark the missing side/rows as lower confidence.",
+    "Result-screen power deltas, kills, deaths, survivors, and post-battle remaining rows must not be used for the prediction value. They may only be used afterward for answer-checking/calibration."
+  ],
+  "winProbabilityFromPowerDeltaRules": [
+    "When predicted power-loss ranges do not overlap, the lower-loss side should normally be treated as at least 90% win probability unless there is a specific visible countercondition.",
+    "When predicted power-loss ranges do not overlap and the gap between the best-case loser loss and worst-case winner loss is still large, treat the lower-loss side as 99%+ win probability.",
+    "For example, if side A predicted loss is -420k to -550k and side B predicted loss is -120k to -240k, side B is a 99%+ prediction because even A's best case is much worse than B's worst case.",
+    "Do not lower a clear non-overlapping power-loss prediction to 88-94% only because of generic randomness or skill-order uncertainty.",
+    "Randomness may shrink or widen damage inside the range, but it should not create a reversal when the predicted power-loss ranges are separated by a large margin."
+  ],
+  "buffRules": [
+    "Aggregate warrior-status buff screens are never visible in prediction stage and must not be used for prediction.",
+    "Use icon-inferred beast name, visible Lv/stars, corrected beast name if user supplies one, and known beast rules to estimate buffs.",
+    "Prediction response should include the decisive estimated buff values, especially brute/cavalry/ranged/beast attack/defense/HP/damage when they affect the result.",
+    "For mechanical checks use scripts/estimate-beast-buffs.js before finalizing the prediction when beast names/Lv/stars are available."
+  ],
+  "chatResponseTemplate": {
+    "predictionInfoOnlyHeader": "予想情報だけで。結果情報と総合バフは除外。",
+    "sections": [
+      "使った情報 / 除外した情報",
+      "猛獣アイコン推定と推定バフ",
+      "兵士Tier/役割",
+      "勝敗予想と勝率",
+      "パワー変動予想（必須）",
+      "主に削られそうなTier/兵種",
+      "乱数でブレる点"
+    ]
+  }
+}

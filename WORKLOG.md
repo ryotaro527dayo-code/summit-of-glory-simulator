@@ -122,3 +122,341 @@ One complete battle set is enough to start. More samples will improve model cali
 
  - 2026-05-01 lightweight repeats: added `samples/lightweight-repeats-2026-05-01.json` and `scripts/analyze-lightweight-repeats.js` for the two same-composition videos `13-05-39` and `13-11-56`. All three slots have aggregate results, visible top beast triggers/kills, and repeat swings for random calibration without full unit-row transcription.
 - 2026-05-01 current-bet context: added `samples/betting-context-2026-05-01.json`. For the current betting decision only, previously sent opponents/formations should be treated as plausible opponent candidates and weighted more strongly, with opponent buff values allowed to vary. This context must not be carried into a future separate betting decision unless the user explicitly asks.
+- 2026-05-01 role-model integration: added the current troop-family/tier role hypotheses into `app.js`. The simulator now scores shield thickness, firepower mass, exposed front firepower, protected/remaining firepower, and role coverage alongside the existing attack/defense/buff/beast model. Clear role + power-loss gaps can now clamp single-match probability to 99%+ class instead of forcing every strong edge into the old 90-98% band. Added aggregate-only fallback scoring so lightweight samples without unit rows do not collapse to zero-score comparisons. Added `scripts/validate-role-model.js`; it checks battle-01, 2026-04-30 repeats, and 2026-05-01 lightweight repeats for finite role scores/probabilities. `node --check app.js`, `node scripts\validate-role-model.js`, `node scripts\analyze-repeat-variance.js`, and `node scripts\analyze-lightweight-repeats.js` pass. A persistent local server could not be kept alive from this shell, so open with `node scripts\local-server.js` if the existing `http://127.0.0.1:8017/` entry is not active.
+- 2026-05-01 maldw-vs-junjun correction: user clarified that displayed power should be ignored except for extreme gaps such as roughly 40M vs 10M, and that maldw won because it concentrated on brute/infantry, used brute-buff beasts, kept a thick T7 brute shield alive, and protected T8 brute firepower. Added high-tier role multipliers in `app.js` so T8/T9/T10 role attack, survived firepower, and shield value are weighted above lower tiers. Future prediction should treat T8+ effective troops as substantially stronger, but still check whether opposing T7/T8+ ranged/cavalry/beast can reach or break the shield line.
+- 2026-05-02 probability calibration note: the user accepts manually lowering reversal probability when same-condition random swing is clearly too small to overturn the result, e.g. a 1-3% upset band for the maldw vs Mehmet result. Do not hard-code this rule into the simulator yet; the user asked to wait until the sample base is stronger and the precision is more trustworthy.
+- 2026-05-02 power-loss model: confirmed with the Tammy full-wipe result that displayed power delta is effectively the sum of dead soldiers by tier power (`dead count * unitReference.stats.power`). The simulator now calculates `deathPowerLoss` and `deathPowerLossDiff` in `sideModel` from unit rows and shows them in the role summary. Lightweight aggregate samples fall back to the observed display power delta. `scripts/validate-role-model.js` now checks these fields.
+- 2026-05-02 death-order model: updated pre-battle power-loss prediction so estimated deaths are no longer spread by one flat exposure share. Deaths now flow by line phase: front shield/bruiser/exposed rows first, then mid rows, then protected brute firepower, then rear rows. Within a phase, exposure and high-tier durability decide the share. The UI now shows the top predicted death rows with their phase labels, and pre-battle estimates include the likely first-loss rows.
+- 2026-05-02 high-tier breakthrough lesson: reviewed `ScreenRecording_05-02-2026 10-37-56_1 (1).MP4`, where the result was visible. Stored the calibration note in `samples/lesson-high-tier-breakthrough-2026-05-02.json`. Key lesson: T7 shield + T8 firepower remains valuable, but it should be discounted when the opponent has thick T9/T8 layers plus a large main-beast level/skill edge. `app.js` now tracks `eliteTierPower`, `highTierFirepowerPower`, `legacyShieldPower`, `beastPressure`, and `breakthroughPower`; decisive probability can now clamp toward 99%+ when high-tier breakthrough pressure clearly overwhelms a T7-reliant shield line.
+- 2026-05-02 Skip60 shield/trigger lesson: prediction for `Todesfalke vs Skip60` was corrected from high-Tier-only thinking to Skip60-favored after the user pointed out buff-aligned T7 brute shield, sufficient T9, and small low-Tier trigger rows. Result confirmed Skip60 won clearly (Todesfalke survived 0; Skip60 survived 83,550; beast kills heavily favored Skip60's first two beasts). Stored in `samples/lesson-skip60-shield-trigger-2026-05-02.json`. `app.js` now tracks `buffedBruteShieldPower`, `triggerBaitRows`, `triggerSetupScore`, `skillPressure`, and `shieldPlanPower`; decisive probability can favor a well-planned shield/trigger setup even when the opponent has somewhat more T9.
+- 2026-05-02 trigger-condition split: user clarified that small low-Tier mixing is not universally valuable for every beast skill. The simulator now separates trigger setup by condition: `non-brute-ally-row` gets the strongest benefit from small low-Tier non-brute rows, `dead-cavalry-row` only gets a small benefit from cavalry rows that can actually become mortal-trigger targets, and `brute-attacks` / `brute-receives-damage` are evaluated from brute row thickness/activity rather than generic low-Tier mixing. UI role summaries now show non-brute, cavalry-mortal, and brute trigger row counts separately.
+# 2026-05-02 AssassinJohn vs Skip60 calibration
+
+- Added `samples/lesson-assassinjohn-skip60-2026-05-02.json`.
+- Result used for calibration:
+  - AssassinJohn: `-1,668,299`, soldiers `216,522`, kills `108,589`, deaths `216,522`, survived `0`.
+  - Skip60: `-700,004`, soldiers `253,700`, kills `216,522`, deaths `108,589`, survived `145,111`.
+- The previous prediction direction was right, but the confidence and Skip60 loss estimate were too conservative.
+- Model lesson:
+  - Skip60-like buffed brute core plus T9/T8 depth can stop cavalry-heavy pressure much more cleanly than the prior model expected.
+  - When this pattern is visible, winner casualty/power-loss estimates should drop sharply.
+  - Similar AssassinJohn vs Skip60 profiles should move from roughly 70% Skip60 to 90%+ Skip60 unless visible buff/skill data says otherwise.
+- Code reflection in `app.js`:
+  - Added `buffedBruteCorePower` and `cavalryFirepowerPower`.
+  - Added decisive-probability support for buffed brute core stopping cavalry-reliant pressure.
+  - Added casualty-rate adjustment that lowers winner deaths when this pattern is detected.
+# 2026-05-03 Power-loss maximum cap
+
+- Corrected pre-battle power-loss range calculation in `app.js`.
+- Problem found from wow우우 vs 길방원 result:
+  - Prior manual estimate for wow우우 was `-1.10M` to `-1.40M`.
+  - Actual full-wipe display loss was `-842,085`.
+  - Since power loss equals the sum of dead soldiers' tier power, any prediction above the all-soldier power sum is impossible.
+- Code change:
+  - `preBattleEstimate` now caps `estimatedPowerLoss`, `low`, and `high` by `thisSideModel.rawPower`.
+  - `maxPowerLoss` is exposed in the pre-battle estimate object.
+  - Capped pre-battle estimates now receive `powerLossRatio` against the opponent estimate and the UI shows `最大Δ` and `Δ比率`.
+  - The ratio is calculated after capping, so impossible losses no longer distort relative power-delta comparison.
+- Validation:
+  - `node --check app.js`
+  - `node scripts\validate-role-model.js`
+- Manual prediction rule:
+  - Before giving a power-loss range, estimate/check the side's maximum possible death power from visible troop rows.
+  - Never let the upper bound exceed full-wipe power.
+
+# 2026-05-02 Add ヴェロキラプトル beast rule
+
+- Added ヴェロキラプトル (`velociraptor`) to `samples/beast-buff-rules.json`.
+- Source: `C:\Users\ryota\Downloads\IMG_0845.PNG`.
+- Confirmed visible stats:
+  - Lv30 / ★3.
+  - 騎兵の攻撃力 `+81.75%`.
+  - 射兵の攻撃力 `+81.75%`.
+  - 戦闘スキル `懲戒の弓矢` skill level 4 gives 全射兵の与ダメージ `+10%`.
+- Model rule:
+  - Base combat stats target cavalry attack + ranged attack.
+  - Star/level growth are provisional until another sample confirms exact growth:
+    - Star growth: `+15%` per star.
+    - Level growth: `+0.75%` per level.
+    - Anchor: Lv30★3 = 81.75%.
+  - Skill index 2: `懲戒の弓矢`, ranged damage `+2.5%` per skill level.
+- `app.js` now has a split-stat branch for `velociraptor` so the second value is treated as ranged attack, not defense.
+
+# 2026-05-02 Correct 黄棘レックス growth
+
+- Corrected 黄棘レックス (`kibara-rex`) level growth to the same purple pattern as ヴェロキラプトル:
+  - Star growth: `+15%` per star.
+  - Level growth: `+0.75%` per level.
+- Kept the visible anchor from `IMG_0844.PNG`: Lv41★3 = `+90%` ranged attack/defense.
+- JSON parse and role-model validation passed.
+
+# 2026-05-02 Add 黄棘レックス beast rule
+
+- Added 黄棘レックス (`kibara-rex`) to `samples/beast-buff-rules.json`.
+- Source: `C:\Users\ryota\Downloads\IMG_0844.PNG`.
+- Confirmed visible stats:
+  - Lv41 / ★3.
+  - 射兵の攻撃力 `+90.00%`.
+  - 射兵の防御力 `+90.00%`.
+  - 戦闘スキル `巨獣の震怒` skill level 5 gives 全巨獣の攻撃力 `+50%`.
+- Model rule:
+  - Base combat stats target ranged attack/defense.
+  - Star growth: `+15%` per star.
+  - Level growth: `+1%` per level.
+  - Anchor: Lv41★3 = 90%.
+  - Skill index 1: `巨獣の震怒`, beast attack `+10%` per skill level.
+- Exact prediction input should include visible skill levels, e.g. `skillLevels: [2, 5, 2]`, to apply the +50% beast attack precisely.
+
+# 2026-05-03 Pre-battle manual input form
+
+- Added a browser-side pre-battle input panel to `index.html`.
+- The panel accepts A/B names, visible beast rows (`name,Lv,stars,skillLevels`) and troop rows (`Tier,type,soldiers`) without editing JSON.
+- `app.js` parses Japanese or internal troop family names, builds a temporary match, and runs the same role/death-order/power-loss-cap model used by stored samples.
+- The result card shows win estimate, predicted deaths, low/high power loss, maximum possible power loss, capped delta ratio, and likely first-loss rows.
+- Added a semi-automatic capture helper: local video/screenshot upload, current-frame capture to canvas, optional browser `TextDetector` OCR, and a candidate textarea that can append rows into the A/B beast or troop fields.
+- OCR is intentionally confirm-before-use: browser support and game-screen readability vary, so the user should check and edit candidates before running the prediction.
+- Browser `TextDetector` was not available in the user's browser, so added local Tesseract.js fallback:
+  - Added npm dependencies `tesseract.js`, `@tesseract.js-data/eng`, and `@tesseract.js-data/jpn`.
+  - Copied `eng.traineddata.gz` and `jpn.traineddata.gz` into `ocr-data/` for local serving.
+  - `runCaptureOcr` now uses native `TextDetector` first, then falls back to local Tesseract `jpn+eng`.
+  - `scripts/local-server.js` now serves `.wasm` and `.gz` with appropriate content types.
+- First user trial showed raw OCR was still too weak for game frames. Added OCR controls for mode (`兵士行`, `数字重視`, `猛獣名/Lv`, `そのまま`) and scale (`2x`/`3x`/`4x`), plus canvas preprocessing that enlarges, boosts contrast, and binarizes the image before OCR. Candidate extraction now tolerates more OCR variants for Japanese troop-family labels.
+- User confirmed the OCR result is not usable enough. The UI now de-emphasizes OCR: the OCR button was removed from the main capture controls, the capture area is treated as a video/screenshot reference viewer, and a quick-entry panel was added for fast manual row entry. Quick entry supports side selection, tier/type/soldiers with Enter-to-add, plus beast name/Lv/stars/skill rows.
+
+# 2026-05-03 POMAK vs フィリック calibration
+
+- Reviewed result video `ScreenRecording_05-03-2026 12-24-15_1.MP4`.
+- Result:
+  - POMAK lost: `-752,772`, soldiers `161,500`, kills `136,711`, deaths `156,175`, survived `5,325`.
+  - フィリック won: `-716,658`, soldiers `145,700`, kills `156,175`, deaths `136,711`, survived `8,989`.
+- Stored lesson in `samples/lesson-pomak-firikk-2026-05-03.json`.
+- Model adjustment:
+  - Added `totalSoldiers` to `sideModel`.
+  - Added `closeHighTierVarianceAdjustment` after non-decisive duel probability.
+  - Initial implementation nudged toward retained high-tier firepower, but user correctly pointed out that both sides had four T8 rows and three were effectively wiped on each side. The key difference was the last T8 row survival (`~4,021` vs `~8,939`), which can plausibly be random targeting/skill-hit variance.
+  - Revised behavior: in close probability bands only, if soldier count, T8+ density, protected firepower efficiency, and buff/beast pressure are all similar, pull probability toward 50% rather than toward either side.
+  - User clarified that this should be treated as random-sensitive mainly because this specific match did not show a large buff-value gap. If buff or beast pressure is clearly different, the model should not collapse the prediction toward 50%.
+  - User also clarified that Tier7-and-below composition was similar. Updated the model so similar lower-tier structure is checked explicitly: when lower layers and buff pressure are similar, they are treated as mostly canceling out.
+  - If the lower layers cancel and T8/protected-firepower indicators are nearly identical, the model only pulls modestly toward 50%. If there is a modest but real T8/protected-firepower edge, the model preserves a small win-probability nudge for that side instead of treating the result as pure randomness.
+  - Refined the buff reading: フィリック had the brute-buff edge, while POMAK had cavalry/ranged/beast advantages. Because both sides were four-family balanced, this should be treated as split buff advantages that largely offset each other, not as "no buff difference."
+  - Added weighted family-buff pressure and active-family count to `sideModel`. The close-mirror correction now requires similar weighted family-buff pressure and at least three active troop families on both sides, so one-family buff gaps do not get collapsed into random-sensitive treatment.
+  - Extended the same close-mirror profile to pre-battle power-loss ranges:
+    - Normal range remains `80%` to `120%` of estimated death power.
+    - Close mirror with similar lower tiers / split buff pressure widens to `72%` to `130%`.
+    - Nearly identical high-tier/protected-firepower mirrors widen further to `68%` to `132%`.
+    - The upper bound is still capped by full-wipe maximum power, so impossible losses are never shown.
+  - UI now labels the pre-battle damage range as `通常` or `近接ミラー`.
+  - This should not affect 99% decisive cases such as strong shield/core plans, high-tier breakthrough, or large power-loss gaps.
+
+# 2026-05-03 Pre-battle beast target checklist
+
+- Added `samples/lesson-prebattle-beast-target-check-2026-05-03.json`.
+- Triggering issue:
+  - During `ScreenRecording_05-03-2026 13-09-08_1.MP4`, a Lv80 beast was noticed on jun-jun's side, but the final prediction was given before confirming the beast name and target family.
+  - The Lv80 beast appears to be 怪力コング. That directly supports brute/infantry, not beast-family troops.
+  - Therefore jun-jun's large T6 beast row should be evaluated as thickness and possible non-brute trigger support, not as directly boosted beast firepower.
+- Prediction rule now fixed:
+  - Before final prediction, identify visible beast name, Lv/stars, direct buff target, combat skill target, trigger condition, and whether the target family is actually thick in the troop breakdown.
+  - High beast Lv alone must not be used as a generic strength bonus.
+  - If beast-skill synergy is not confirmed, keep it out of the main win probability and label it as unconfirmed.
+# 2026-05-03 Beast icon reference calibration
+
+- User provided seven May 1 videos for matching beast icons to visible names, with the important caveat that icons differ between stars `<= 2` and stars `>= 3`.
+- Extracted/inspected representative frames from the provided videos and created `samples/beast-icon-references.json` plus cropped reference icons under `samples/beast-icons/`.
+- Initial name-visible references added:
+  - `怪力コング` Lv65 ★5, high-star icon.
+  - `ヤングレックス` Lv47 ★4, high-star icon.
+  - `暗黒レックス` Lv34 ★2, low-star icon.
+  - `暴王レックス` Lv39 ★2, low-star icon.
+  - `鉱石レックス` Lv70 ★3, high-star icon.
+  - `氷翼プテラ` Lv80 ★1, low-star icon.
+  - `黄棘レックス` Lv41 ★3, high-star icon from `IMG_0844.PNG`.
+  - `ヴェロキラプトル` Lv30 ★3, high-star icon from `IMG_0845.PNG`.
+- Matching policy recorded in the JSON:
+  - Treat `stars <= 2` and `stars >= 3` as separate icon bands even for the same beast.
+  - Only name-visible detail screens are ground-truth labels.
+  - Icon-only inference should return candidate/confidence and should not strongly influence win probability when confidence is low.
+  - Beast Lv/stars are not generic strength; target family and skill trigger must still be checked before final prediction.
+- Validation: `node -e "JSON.parse(require('fs').readFileSync('samples/beast-icon-references.json','utf8')); console.log('ok')"` passed.
+
+# 2026-05-03 Beast icon reference correction
+
+- User pointed out some icon crops were visibly shifted. Rebuilt the icon references with explicit `cropRect` metadata and changed `samples/beast-icon-references.json` to version `2`.
+- Added `ScreenRecording_05-01-2026 11-33-46_1 2.MP4` as an additional source.
+- New references from that video:
+  - `覇王タイガー` Lv64 ★5, high-star icon.
+  - `覇王タイガー` Lv51 ★2, low-star icon.
+- Created `samples/beast-icons/reference-sheet.png` to visually inspect all registered icons together.
+- Validation: JSON parse passed and current references count is `10`.
+
+# 2026-05-03 Ankoku Rex high-star correction
+
+- User pointed out that the same video containing `暗黒レックス` also had high-star versions.
+- Rechecked `iconref-v112902` and found name-visible high-star frames:
+  - `暗黒レックス` Lv70 ★4 at `wpf-frame-015.png`.
+  - `暗黒レックス` Lv60 ★3 at `wpf-frame-028.png`.
+- Added both as `starBand: high` entries and bumped `samples/beast-icon-references.json` to version `3`.
+- Current `暗黒レックス` references now cover both bands:
+  - low: Lv34 ★2.
+  - high: Lv70 ★4 and Lv60 ★3.
+
+# 2026-05-03 T8 slugfest after T7 collapse
+
+- Reflected the F4lk0n/LUPINIII lesson in the simulator.
+- Existing metrics already covered T7 shield, T8 firepower, shield coverage, and protected firepower, but the model did not explicitly evaluate the second phase after a thin T7 brute shield collapses.
+- Added side-model metrics for:
+  - T8+ total power.
+  - T7 brute shield power/soldiers.
+  - T8 brute firepower.
+  - Non-brute high-tier firepower and non-brute fire-buff pressure.
+- Added `midfightT8SlugfestProfile` and capped brute-plan decisive probability when:
+  - the brute-plan side has a brute/core or shield-plan edge,
+  - its T7 brute shield is thin,
+  - the opponent has near-parity T8+ power,
+  - and the opponent has a non-brute fire edge from ranged/cavalry/beast-family rows.
+- This preserves true decisive cases from overwhelming T9/T10, breakthrough, protected firepower, or large score gaps, but stops thin-T7 brute plans from being overcalled as certain wins.
+
+# 2026-05-05 Beast buff calculator hardening
+
+- User emphasized that the current simulator must be accurate because a future simulator will be based on it.
+- Added `scripts/estimate-beast-buffs.js` so visible beast name/Lv/stars can be converted into concrete family buff tables before making a prediction.
+- The calculator prints both:
+  - Beast-derived buffs only.
+  - Prediction total with the agreed minimum player base buff: attack/defense `+80%`, HP/damage `+10%` for all families.
+- This prevents prediction explanations from relying on memory or vague statements like "Lv is high". Future prediction responses should include the icon-inferred beast name, Lv/stars, confidence if icon-only, and the calculated buff table or at least the decisive family buff values.
+- Corrected beast icon reference note for `鉱石レックス`: it is `騎兵攻撃 + 蛮兵防御`, not cavalry attack/defense.
+- Example check from `ScreenRecording_05-05-2026 17-25-54_1.MP4`:
+  - dona inferred: `怪力コング,77,5` + `鉱石レックス,60,3` + `覇王タイガー,53,5`.
+  - Beast-only table: brute attack `614.60%`, brute defense `501.60%`, cavalry attack `311.00%`, cavalry damage `27.50%`.
+  - With base: brute attack `694.60%`, brute defense `581.60%`, cavalry attack `391.00%`, cavalry damage `37.50%`.
+  - maldw inferred: `暴王レックス,51,2` + `暗黒レックス,31,2` + `ヤングレックス,46,4`.
+  - Beast-only table: brute attack/defense `103.50%`, cavalry attack `190.00%`, cavalry defense `110.00%`, beast attack `158.75%`.
+
+# 2026-05-05 Prediction output contract
+
+- User made power-delta prediction mandatory for every future prediction, not just a conversation preference.
+- Added `samples/prediction-output-contract-2026-05-05.json`.
+- Required prediction output now includes both sides' power-delta prediction range and center value every time.
+- This applies to normal pre-battle predictions and to result videos analyzed with the instruction: `予想情報だけで。結果情報と総合バフは除外。`
+- Power-delta prediction must be based on predicted deaths by visible initial tier/family rows and must be capped by full-wipe power.
+- Result-screen power deltas, kills, deaths, survivors, post-battle remaining rows, aggregate buff screens, and warrior comparison screens remain excluded from prediction. They are calibration-only after the prediction.
+
+# 2026-05-07 Simulator language switcher
+
+- Added a language selector to the simulator header.
+- Added `i18n.js` for display-language switching between Japanese, English, Russian, and Chinese.
+- The implementation translates UI labels, buttons, notes, placeholders, and generated result-card labels without changing the calculation inputs or battle data.
+- The simulator remains available through the local server at `http://127.0.0.1:8017/`.
+
+# 2026-05-11 Sokan-ryu icon reference
+
+- Added `双冠竜` to icon-based beast inference in `samples/beast-icon-references.json`.
+- Source: `ScreenRecording_05-11-2026 19-23-01_1.MP4`, Ching Ong first beast, Lv54 ★3.
+- Added crop: `samples/beast-icons/sokan-ryu/high/ching-ong-20260511.png`.
+- Prediction handling: if this high-star red/purple icon appears and the name is not visible, treat it as candidate `双冠竜` with user-corrected confidence, then calculate 蛮兵攻撃 + 射兵攻撃 from Lv/stars. Growth remains provisional until a direct status screen is provided.
+
+# 2026-05-11 White Saber low-star icon references
+
+- Added `ホワイトサーベル` star<=2 icon references to `samples/beast-icon-references.json`.
+- Sources:
+  - `ScreenRecording_05-11-2026 19-38-21_1.MP4`, UGUR44CAN first beast, Lv42 ★2.
+  - `ScreenRecording_05-11-2026 19-38-57_1.MP4`, DAI DAI first beast, Lv60 ★2.
+- Added crops:
+  - `samples/beast-icons/white-saber/low/ugur44can-20260511.png`.
+  - `samples/beast-icons/white-saber/low/dai-dai-20260511.png`.
+- Prediction handling: if this yellow white-saber icon appears with stars<=2, infer candidate `ホワイトサーベル` and calculate 騎兵攻撃 + 騎兵防御 from visible Lv/stars.
+
+# 2026-05-11 Giganto King Dragon icon references
+
+- Added `ギガント王竜` to icon-based beast inference in `samples/beast-icon-references.json`.
+- Sources:
+  - `ScreenRecording_05-11-2026 20-34-08_1.MP4`, XpdcJDT first beast, Lv65 ★2.
+  - `ScreenRecording_05-11-2026 20-35-50_1.MP4`, ogeday first beast, Lv61 ★1.
+- Added crops:
+  - `samples/beast-icons/giganto-king-dragon/low/xpdcjdt-20260511.png`.
+  - `samples/beast-icons/giganto-king-dragon/low/ogeday-20260511.png`.
+- Prediction handling: if this blue low-star icon appears and the name is not visible, infer candidate `ギガント王竜` and calculate it as `射兵攻撃 + 射兵防御`, using the provisional `暴王レックス` ranged-version rule until a direct status screen is provided.
+- This improves the corrected cases for `XpdcJDT` and `ogeday`, where previous icon-only reading could blur the beast as generic purple/blue instead of the ranged-focused beast.
+
+# 2026-05-11 Sokan-ryu Boom4ik confirmation
+
+- User confirmed Boom4ik's second beast icon from `ScreenRecording_05-11-2026 21-48-32_1.MP4` is `双冠竜`.
+- Added crop: `samples/beast-icons/sokan-ryu/high/boom4ik-20260511.png`.
+- Added icon reference `sokan-ryu-high-boom4ik-20260511` with Lv48 ★4 and `user-confirmed-from-visible-slot` confidence.
+- This strengthens icon inference for `双冠竜`, especially high-star variants that looked different from the earlier Ching Ong sample.
+
+# 2026-05-11 Golden Rex confirmation
+
+- User confirmed 神女's second beast icon from `ScreenRecording_05-11-2026 21-48-48_1.MP4` is `黄金レックス`.
+- Added `golden-rex` to `samples/beast-buff-rules.json` as the `巨獣` version of `暴王レックス`.
+- Provisional handling until direct status screen: `巨獣攻撃 + 巨獣防御`, same growth pattern as `暴王レックス`.
+- Added crop: `samples/beast-icons/golden-rex/high/kamisama-20260511.png`.
+- Added icon reference `golden-rex-high-kamisama-20260511` with Lv58 ★4 and `user-confirmed-from-visible-slot` confidence.
+
+# 2026-05-11 Mini Rex king tom confirmation
+
+- User confirmed king tom's third beast icon from `ScreenRecording_05-11-2026 21-49-20_1.MP4` is `ミニレックス`.
+- Added crop: `samples/beast-icons/mini-rex/low/king-tom-20260511.png`.
+- Added icon reference `mini-rex-low-king-tom-20260511` with Lv40 ★2 and `user-confirmed-from-visible-slot` confidence.
+- This strengthens low-star mini rex icon inference.
+
+# 2026-05-11 Kouseki Rex DJEK43 confirmation
+
+- User confirmed DJEK43's second beast icon from `ScreenRecording_05-11-2026 21-49-06_1.MP4` is `鉱石レックス`.
+- Added crop: `samples/beast-icons/kouseki-rex/high/djek43-20260511.png`.
+- Added icon reference `kouseki-rex-high-djek43-20260511` with Lv56 ★4 and `user-confirmed-from-visible-slot` confidence.
+- Reminder: `鉱石レックス` base stats are `騎兵攻撃 + 蛮兵防御`, not cavalry attack/defense.
+
+# 2026-05-11 HaMburger Kouseki Rex correction
+
+- User corrected HaMburger's third beast from `暴王レックス` to `鉱石レックス`.
+- Source: `ScreenRecording_05-11-2026 21-50-10_1.MP4`, HaMburger third beast, Lv55 ★4.
+- Added crop: `samples/beast-icons/kouseki-rex/high/hamburger-20260511.png`.
+- Added icon reference `kouseki-rex-high-hamburger-20260511` with `user-corrected-from-visible-slot` confidence.
+- Prediction implication: HaMburger gains `騎兵攻撃 + 蛮兵防御`, not pure cavalry attack/defense from `暴王レックス`.
+
+# 2026-05-11 Hanehebi-ryu DJEK43 correction
+
+- User corrected DJEK43's third beast from `氷翼プテラ` to `羽蛇竜`.
+- Source: `ScreenRecording_05-11-2026 21-49-06_1.MP4`, DJEK43 third beast, Lv45 ★2.
+- User confirmed `羽蛇竜` has exactly the same buffs and skills as `ギガント王竜`.
+- Added `hanehebi-ryu` to `samples/beast-buff-rules.json`: `射兵攻撃 + 射兵防御`, same growth/skills as `ギガント王竜`.
+- Added crop: `samples/beast-icons/hanehebi-ryu/low/djek43-20260511.png`.
+- Added icon reference `hanehebi-ryu-low-djek43-20260511` with `user-corrected-from-visible-slot` confidence.
+
+# 2026-05-11 Jacknot first beast correction
+
+- User corrected Jacknot's first beast from `ヴェロキラプトル候補` to a new beast.
+- Source: `ScreenRecording_05-11-2026 22-52-24_1.MP4`, Jacknot first beast, Lv44 ★4.
+- Added crop: `samples/beast-icons/unknown-new-beast/high/jacknot-20260511.png`.
+- Added icon reference `unknown-new-beast-high-jacknot-20260511` with `user-corrected-not-velociraptor-name-pending` confidence.
+- Important: do not apply `ヴェロキラプトル` buffs to this icon until the user provides the beast name/effects.
+
+# 2026-05-11 Baby Rex Jacknot correction
+
+- User corrected Jacknot's first beast to `ベビーレックス`.
+- Source: `ScreenRecording_05-11-2026 22-52-24_1.MP4`, Jacknot first beast, Lv44 ★4.
+- User confirmed `ベビーレックス` is the cavalry version of `ミニレックス`.
+- Added `baby-rex` to `samples/beast-buff-rules.json`: `騎兵攻撃 + 騎兵防御`, same growth as `ミニレックス`.
+- Added crop: `samples/beast-icons/baby-rex/high/jacknot-20260511.png`.
+- Updated/added icon reference for Jacknot's first beast with `user-corrected-from-visible-slot` confidence.
+
+## 2026-05-21 - Brute fire-layer congestion hypothesis
+
+- Analyzed jeli vs Trigga result from `ScreenRecording_05-21-2026 12-53-59_1.MP4`.
+- Trigga had more T7 brute shield and very large T9 brute mass, but still lost; both T7 shield layers were wiped.
+- Removed the weak explanation that jeli T8 brute was mainly farming soft targets; Trigga's meaningful body was T7 brute shield followed by T9 brute.
+- Promoted the user's hypothesis: oversized T9/T8 brute fire layers may suffer back-row congestion, while modest T8 brute protected by T7/T9 layers can keep attacking longer.
+- Added conservative simulator fields for T9/T8 brute congestion and protected T8 brute fire time. Existing role-model validation still passes.
+
+## 2026-05-21 - T10 cover protects T9 efficiency
+
+- Analyzed top-server sample `ScreenRecording_05-21-2026 16-51-56_1.MP4` (`faruk28` vs `Northtown`).
+- Result: faruk28 won with `-1,778,896`; Northtown lost with `-2,437,055`.
+- Key row comparison:
+  - faruk28 T10 brute `229,098`, deaths `118,837`, survived `110,261`.
+  - faruk28 T9 brute `160,227`, kills `158,786`, survived `108,393`.
+  - Northtown T10 brute `120,000`, deaths `120,000`, survived `0`.
+  - Northtown T9 brute `239,342`, kills `147,491`, survived `116,597`.
+- Lesson: more T9 brute did not produce better T9 fire efficiency. The stronger side had much thicker T10 brute cover and a healthier T9/T10 ratio.
+- Simulator update: T9 brute congestion now accounts for T9/T10 brute ratio. Thick T10 cover reduces T9 congestion; T9 greatly exceeding T10 increases receiver/congestion pressure modestly.

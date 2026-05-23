@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "updated": "2026-05-12",
+  "purpose": "User-corrected beast icon/name labels for ranking videos. Use these over icon-only guesses during prediction/ranking.",
+  "policy": [
+    "Use visible troop tiers and beast Lv/stars only; do not use result info or aggregate buff screens.",
+    "When player name and slot match these corrections, use corrected beast name and visible Lv/stars for buff estimation.",
+    "If the same icon appears again, prefer the corrected beast family/name unless a later user correction overrides it."
+  ],
+  "corrections": [
+    {
+      "player": "Wood110",
+      "correctedBeast": "ヤングレックス",
+      "slot": "uncertain-visible-slot",
+      "sourceVideo": "C:\\Users\\ryota\\Downloads\\ScreenRecording_05-11-2026 23-39-11_1 (1).MP4",
+      "notes": "User correction 2026-05-12. Use as icon/name label for Wood110."
+    },
+    {
+      "player": "GÖKBÖRÜPTR",
+      "correctedBeast": "ヴェロキラプトル",
+      "slot": "uncertain-visible-slot",
+      "sourceVideo": "C:\\Users\\ryota\\Downloads\\ScreenRecording_05-11-2026 23-40-53_1.MP4",
+      "notes": "User correction 2026-05-12. Cavalry/ranged attack beast."
+    },
+    {
+      "player": "JOY BOY Z",
+      "correctedBeast": "覇王タイガー",
+      "starBand": "low",
+      "slot": "uncertain-visible-slot",
+      "sourceVideo": "C:\\Users\\ryota\\Downloads\\ScreenRecording_05-11-2026 23-41-29_1 (1).MP4",
+      "notes": "User correction 2026-05-12. Low-star icon. Brute attack + cavalry attack."
+    },
+    {
+      "player": "Killhim",
+      "correctedBeast": "ギガント王竜",
+      "slot": "uncertain-visible-slot",
+      "sourceVideo": "C:\\Users\\ryota\\Downloads\\ScreenRecording_05-11-2026 23-40-35_1.MP4",
+      "notes": "User correction 2026-05-12. Ranged attack + ranged defense, same family as ranged version of 暴王レックス."
+    }
+  ]
+}
