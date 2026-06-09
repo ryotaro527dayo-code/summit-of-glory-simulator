@@ -27,6 +27,8 @@
     "黄金レックス: user correction 2026-05-11 — treat as the beast/family version of 暴王レックス. Base combatStats are 巨獣攻撃 + 巨獣防御 using the same growth pattern as 暴王レックス until a direct status screen is provided.",
     "羽蛇竜: user correction 2026-05-11 — same buffs and skills as ギガント王竜. Treat base combatStats as 射兵攻撃 + 射兵防御 using the same growth and skills as ギガント王竜.",
     "ベビーレックス: user correction 2026-05-11 — cavalry version of ミニレックス. Treat base combatStats as 騎兵攻撃 + 騎兵防御 using the same growth pattern as ミニレックス."
+    ,
+    "氷翼プテラ: user correction/video 2026-05-23 — all warrior families attack/defense increase. ScreenRecording_05-23-2026 21-46-48_1 shows Lv75★0 全勇士の攻撃力/防御力 +216.20%, matching Lv1★0=46% + (level-1)*2.3%. Each star adds +46%. Skill 勇士の怒り Lv2 gives 全勇士の攻撃力20%UP, modeled as +10% attack per skill level to all families."
   ],
   "families": {
     "brute": "蛮兵",
@@ -35,6 +37,48 @@
     "beast": "巨獣"
   },
   "rules": [
+    {
+      "id": "hyouyoku-ptera",
+      "aliases": [
+        "氷翼プテラ",
+        "氷翼プテラ系",
+        "氷翼プテラー"
+      ],
+      "rarityHint": "yellow",
+      "targetFamily": "all",
+      "note": "All warrior families attack/defense buff. Confirmed from ScreenRecording_05-23-2026 21-46-48_1.MP4: Lv75★0 shows 全勇士の攻撃力+216.20%, 全勇士の防御力+216.20%. User confirmed each star adds 46% and each level adds 2.3%. Formula uses anchor Lv1★0=46%.",
+      "combatSkills": [
+        {
+          "index": 0,
+          "name": "勇士の怒り",
+          "targetFamilies": [
+            "brute",
+            "cavalry",
+            "ranged",
+            "beast"
+          ],
+          "attackPercentPerLevel": 10,
+          "note": "Video shows skill level 2 = 全勇士の攻撃力20%UP."
+        }
+      ],
+      "starGrowth": {
+        "status": "confirmed-by-user",
+        "attackPercentPerStar": 46,
+        "defensePercentPerStar": 46
+      },
+      "levelGrowth": {
+        "status": "confirmed-by-user",
+        "attackPercentPerLevel": 2.3,
+        "defensePercentPerLevel": 2.3
+      },
+      "anchor": {
+        "level": 1,
+        "stars": 0,
+        "attackPercent": 46,
+        "defensePercent": 46,
+        "note": "Derived from Lv75★0=216.20: 46 + (75-1)*2.3 = 216.20."
+      }
+    },
     {
       "id": "baby-rex",
       "aliases": [

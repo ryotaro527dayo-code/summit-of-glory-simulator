@@ -169,6 +169,20 @@ function statKeyForFamily(family, stat) {
 function inferDinoFamilyStats(dino, rule) {
   const family = rule.targetFamily;
   const combat = dino.combatStats || {};
+  const allFamilies = ["brute", "cavalry", "ranged", "beast"];
+  if (rule.id === "hyouyoku-ptera") {
+    const directAttack = Number(combat.allAttackPercent);
+    const directDefense = Number(combat.allDefensePercent);
+    if (Number.isFinite(directAttack) && Number.isFinite(directDefense)) {
+      return {
+        source: "visible-combat-all-families",
+        statsByFamily: Object.fromEntries(allFamilies.map((targetFamily) => [
+          targetFamily,
+          { attackPercent: directAttack, defensePercent: directDefense },
+        ])),
+      };
+    }
+  }
   if (rule.id === "kouseki-rex") {
     const directCavalryAttack = Number(combat.cavalryAttackPercent);
     const directBruteDefense = Number(combat.bruteDefensePercent);
@@ -253,6 +267,15 @@ function inferDinoFamilyStats(dino, rule) {
     defensePercent: anchorDefense + levelDelta * defensePerLevel + starDelta * defensePerStar,
     source: "estimated-level-star",
   };
+  if (rule.id === "hyouyoku-ptera") {
+    return {
+      source: "estimated-level-star-all-families",
+      statsByFamily: Object.fromEntries(allFamilies.map((targetFamily) => [
+        targetFamily,
+        { attackPercent: estimated.attackPercent, defensePercent: estimated.defensePercent },
+      ])),
+    };
+  }
   if (rule.id === "kouseki-rex") {
     return {
       source: "estimated-level-star-split",
@@ -294,7 +317,8 @@ function inferDinoFamilyStats(dino, rule) {
 
 function estimateSkillLevel(dinoLevel, dinoStars) {
   const level = Number(dinoLevel) || 0;
-  const stars = Number(dinoStars) || 1;
+  const rawStars = Number(dinoStars);
+  const stars = Number.isFinite(rawStars) ? rawStars : 1;
   // Base estimate from level. Stars bonus: higher stars → players tend to invest more.
   // +0 for ★1-2, +1 for ★3-4, +2 for ★5
   const starBonus = stars >= 5 ? 2 : stars >= 3 ? 1 : 0;
@@ -305,7 +329,8 @@ function inferDinoSkillContribs(dino, rule) {
   const result = {};
   const baseEstimate = estimateSkillLevel(dino.level, dino.stars);
   (rule.combatSkills || []).forEach((skill) => {
-    if (!skill.targetFamily || skill.type === "trigger") return;
+    const targetFamilies = skill.targetFamilies || (skill.targetFamily ? [skill.targetFamily] : []);
+    if (!targetFamilies.length || skill.type === "trigger") return;
     const index = skill.index != null ? skill.index : 0;
     let skillLevel;
     if (Array.isArray(dino.skillLevels)) {
@@ -317,15 +342,284 @@ function inferDinoSkillContribs(dino, rule) {
       skillLevel = Math.max(1, baseEstimate - index);
     }
     if (!skillLevel) return;
-    const cur = result[skill.targetFamily] || {};
-    result[skill.targetFamily] = {
-      attackPercent: (cur.attackPercent || 0) + skillLevel * (skill.attackPercentPerLevel || 0),
-      defensePercent: (cur.defensePercent || 0) + skillLevel * (skill.defensePercentPerLevel || 0),
-      hpPercent: (cur.hpPercent || 0) + skillLevel * (skill.hpPercentPerLevel || 0),
-      damagePercent: (cur.damagePercent || 0) + skillLevel * (skill.damagePercentPerLevel || 0),
-    };
+    targetFamilies.forEach((targetFamily) => {
+      const cur = result[targetFamily] || {};
+      result[targetFamily] = {
+        attackPercent: (cur.attackPercent || 0) + skillLevel * (skill.attackPercentPerLevel || 0),
+        defensePercent: (cur.defensePercent || 0) + skillLevel * (skill.defensePercentPerLevel || 0),
+        hpPercent: (cur.hpPercent || 0) + skillLevel * (skill.hpPercentPerLevel || 0),
+        damagePercent: (cur.damagePercent || 0) + skillLevel * (skill.damagePercentPerLevel || 0),
+      };
+    });
   });
   return result;
+}
+
+function highTradeWinnerCasualtyFloor(winnerModel, loserModel, certainty) {
+  const winnerPower = Math.max(1, winnerModel.rawPower || 0);
+  const loserPower = Math.max(1, loserModel.rawPower || 0);
+  const t9Pressure = t7ShieldT9PressureProfile(winnerModel, loserModel);
+  const loserHighTierThreat = safeDivide(
+    loserModel.highTierFirepowerPower + loserModel.eliteTierPower * 0.65 + loserModel.breakthroughPower * 0.18 + loserModel.t9DirectFirepowerPower * 0.22,
+    winnerPower,
+  );
+  const loserMultiFamilyThreat = loserHighTierThreat * clamp(0.82 + (loserModel.activeFamilyCount || 0) * 0.08, 0.9, 1.18);
+  const winnerT7ShieldShare = safeDivide(
+    winnerModel.t7BruteShieldPower,
+    winnerModel.t7BruteShieldPower + winnerModel.t10BruteShieldPower + winnerModel.legacyShieldPower * 5 + 1,
+  );
+  const winnerT10AnchorShare = safeDivide(winnerModel.t10BruteShieldPower, winnerPower);
+  const winnerShieldCanBeSpent = winnerT7ShieldShare >= 0.42 || winnerT10AnchorShare < 0.16 || t9Pressure.applies;
+  const closeEnoughToTrade = loserPower >= winnerPower * 0.54 || loserModel.t8PlusPower >= winnerModel.t8PlusPower * 0.48;
+  if (!winnerShieldCanBeSpent || !closeEnoughToTrade || loserMultiFamilyThreat < 0.62) return 0;
+
+  const shieldSpendFloor = 0.20 + clamp((loserMultiFamilyThreat - 0.62) / 1.1, 0, 1) * 0.24;
+  const t7SpendFloor = winnerT7ShieldShare >= 0.42
+    ? safeDivide(winnerModel.t7BruteShieldSoldiers * 0.72, Math.max(1, winnerModel.totalSoldiers)) +
+      clamp((loserMultiFamilyThreat - 0.75) / 1.2, 0, 1) * 0.13
+    : 0;
+  const t9PressureFloor = t9Pressure.applies ? (t9Pressure.severe ? 0.48 : 0.34) : 0;
+  const closeFightFloor = certainty < 0.72 && loserMultiFamilyThreat >= 0.84 ? 0.46 : 0;
+  return clamp(Math.max(shieldSpendFloor, t7SpendFloor, closeFightFloor, t9PressureFloor), 0, 0.62);
+}
+
+function cavalryBreakthroughProfile(attackerModel, defenderModel) {
+  const defenderT10Brute = Number(defenderModel.t10BruteShieldSoldiers) || 0;
+  const defenderBruteFireSupport = safeDivide(
+    defenderModel.t9BruteFirepowerPower + defenderModel.t8BruteFirepowerPower,
+    Math.max(1, defenderModel.t10BruteShieldPower),
+  );
+  const defenderT10BruteShare = safeDivide(defenderT10Brute, Math.max(1, defenderModel.totalSoldiers || 0));
+  const attackerCavalryReliance = safeDivide(
+    attackerModel.cavalryFirepowerPower,
+    attackerModel.highTierFirepowerPower + attackerModel.eliteTierPower + attackerModel.cavalryFirepowerPower,
+  );
+  const cavalryFrontPressure = safeDivide(
+    attackerModel.cavalryFirepowerPower,
+    Math.max(1, defenderModel.t10BruteShieldPower),
+  );
+  const attackerReachPressure = safeDivide(
+    attackerModel.cavalryFirepowerPower + attackerModel.beastAntiT10BruteFirepowerPower * 0.28,
+    Math.max(1, defenderModel.roleShieldBase),
+  );
+  const t10OnlyBruteRisk = defenderT10Brute >= 90000
+    && defenderT10BruteShare >= 0.28
+    && defenderBruteFireSupport <= 0.16;
+  const cavalryShock = attackerCavalryReliance >= 0.30
+    && cavalryFrontPressure >= 0.032
+    && attackerReachPressure >= 0.030;
+  const intensity = clamp(
+    (attackerCavalryReliance - 0.26) / 0.22 +
+    (cavalryFrontPressure - 0.028) / 0.05 +
+    (0.18 - defenderBruteFireSupport) / 0.18,
+    0,
+    1,
+  );
+  return {
+    applies: t10OnlyBruteRisk && cavalryShock && intensity > 0.28,
+    intensity,
+    defenderBruteFireSupport,
+    defenderT10BruteShare,
+    attackerCavalryReliance,
+    cavalryFrontPressure,
+    attackerReachPressure,
+  };
+}
+
+function t10MixedTradeProfile(attackerModel, defenderModel) {
+  const soldiers = Math.max(1, attackerModel.totalSoldiers || 0);
+  const t10BruteShare = safeDivide(attackerModel.t10BruteShieldSoldiers, soldiers);
+  const nonBruteTradePressure = safeDivide(
+    attackerModel.nonBruteHighTierFirepowerPower + attackerModel.beastAntiT10BruteFirepowerPower * 0.35,
+    Math.max(1, defenderModel.roleShieldBase),
+  );
+  const cavalryTradeShare = safeDivide(
+    attackerModel.cavalryFirepowerPower,
+    Math.max(1, attackerModel.highTierFirepowerPower + attackerModel.eliteTierPower + attackerModel.cavalryFirepowerPower),
+  );
+  const applies = soldiers >= 300000
+    && attackerModel.activeFamilyCount >= 4
+    && attackerModel.t10BruteShieldSoldiers >= 90000
+    && t10BruteShare >= 0.24
+    && nonBruteTradePressure >= 0.050;
+  const intensity = clamp(
+    (t10BruteShare - 0.22) / 0.22 +
+    (nonBruteTradePressure - 0.045) / 0.12 +
+    cavalryTradeShare * 0.35,
+    0,
+    1,
+  );
+  return {
+    applies: applies && intensity > 0.22,
+    intensity,
+    t10BruteShare,
+    nonBruteTradePressure,
+    cavalryTradeShare,
+  };
+}
+
+function nonMirrorWipeoutProfile(winnerModel, loserModel) {
+  const race = t10BruteDepletionRaceProfile(winnerModel, loserModel);
+  if (race.timeLimitLikely) {
+    return { applies: false, intensity: 0, reason: "time-limit-mirror" };
+  }
+  const winnerT10 = Number(winnerModel.t10BruteShieldSoldiers) || 0;
+  const winnerT9 = Number(winnerModel.t9BruteFirepowerSoldiers) || 0;
+  const loserT10 = Number(loserModel.t10BruteShieldSoldiers) || 0;
+  const loserSoldiers = Math.max(1, loserModel.totalSoldiers || 0);
+  const loserT10Share = safeDivide(loserT10, loserSoldiers);
+  const t10Gap = safeDivide(winnerT10 + 1, loserT10 + 1);
+  const bruteFireGap = safeDivide(
+    winnerModel.t9BruteFirepowerPower + winnerModel.t8BruteFirepowerPower + 1,
+    loserModel.t9BruteFirepowerPower + loserModel.t8BruteFirepowerPower + 1,
+  );
+  const lossPressureGap = safeDivide(
+    winnerModel.protectedFirepower + winnerModel.breakthroughPower * 0.25,
+    Math.max(1, loserModel.protectedFirepower + loserModel.breakthroughPower * 0.25),
+  );
+  const applies = winnerT10 >= 30000
+    && winnerT9 >= 100000
+    && loserT10Share <= 0.08
+    && t10Gap >= 8
+    && bruteFireGap >= 1.18
+    && lossPressureGap >= 1.08;
+  const intensity = clamp(
+    (t10Gap - 8) / 12 +
+    (bruteFireGap - 1.12) / 0.7 +
+    (lossPressureGap - 1.05) / 0.55,
+    0,
+    1,
+  );
+  return {
+    applies: applies && intensity >= 0.25,
+    intensity,
+    loserT10Share,
+    t10Gap,
+    bruteFireGap,
+    lossPressureGap,
+  };
+}
+
+function t7ShieldT9PressureProfile(shieldModel, attackerModel) {
+  const t7 = Number(shieldModel.t7BruteShieldSoldiers) || 0;
+  const t9 = Number(attackerModel.t9DirectFirepowerSoldiers) || 0;
+  const ownT10 = Number(shieldModel.t10BruteShieldSoldiers) || 0;
+  const t9ToT7 = safeDivide(t9, Math.max(1, t7));
+  const t10AnchorShare = safeDivide(ownT10, Math.max(1, shieldModel.totalSoldiers || 0));
+  const applies = t7 > 0
+    && t7 <= 65000
+    && t9 >= 90000
+    && t9ToT7 >= 1.8
+    && t10AnchorShare < 0.12;
+  const severe = applies && t7 <= 35000 && t9 >= 140000 && t9ToT7 >= 3.0;
+  return { applies, severe, t9ToT7, t7, t9, t10AnchorShare };
+}
+
+function t10BruteFrontlineDecisionProfile(aModel, bModel) {
+  const aSoldiers = Math.max(1, aModel.totalSoldiers || 0);
+  const bSoldiers = Math.max(1, bModel.totalSoldiers || 0);
+  const aT10 = Number(aModel.t10BruteShieldSoldiers) || 0;
+  const bT10 = Number(bModel.t10BruteShieldSoldiers) || 0;
+  const aT9Brute = Number(aModel.t9BruteFirepowerSoldiers) || 0;
+  const bT9Brute = Number(bModel.t9BruteFirepowerSoldiers) || 0;
+  const aNonBruteReachShare = safeDivide(aModel.nonBruteHighTierFirepowerPower + aModel.beastAntiT10BruteFirepowerPower * 0.35, Math.max(1, aModel.highTierFirepowerPower + aModel.eliteTierPower));
+  const bNonBruteReachShare = safeDivide(bModel.nonBruteHighTierFirepowerPower + bModel.beastAntiT10BruteFirepowerPower * 0.35, Math.max(1, bModel.highTierFirepowerPower + bModel.eliteTierPower));
+  const aBruteMassShare = safeDivide(aT10 + aT9Brute, aSoldiers);
+  const bBruteMassShare = safeDivide(bT10 + bT9Brute, bSoldiers);
+  const applies = aSoldiers >= 280000
+    && bSoldiers >= 280000
+    && aT10 >= 90000
+    && bT10 >= 90000
+    && aT9Brute >= 90000
+    && bT9Brute >= 90000
+    && aBruteMassShare >= 0.78
+    && bBruteMassShare >= 0.78
+    && aNonBruteReachShare <= 0.18
+    && bNonBruteReachShare <= 0.18;
+  return {
+    applies,
+    aNonBruteReachShare,
+    bNonBruteReachShare,
+    aBruteMassShare,
+    bBruteMassShare,
+  };
+}
+
+function t10BruteDepletionRaceProfile(aModel, bModel) {
+  const aT10 = Number(aModel.t10BruteShieldSoldiers) || 0;
+  const bT10 = Number(bModel.t10BruteShieldSoldiers) || 0;
+  const aT9 = Number(aModel.t9DirectFirepowerSoldiers) || 0;
+  const bT9 = Number(bModel.t9DirectFirepowerSoldiers) || 0;
+  const aSoldiers = Math.max(1, aModel.totalSoldiers || 0);
+  const bSoldiers = Math.max(1, bModel.totalSoldiers || 0);
+  const aBruteShare = safeDivide(aT10 + (Number(aModel.t9BruteFirepowerSoldiers) || 0), aSoldiers);
+  const bBruteShare = safeDivide(bT10 + (Number(bModel.t9BruteFirepowerSoldiers) || 0), bSoldiers);
+  const aT10Pressure = bModel.t9DirectFirepowerPower
+    + bModel.beastAntiT10BruteFirepowerPower * 0.38
+    + bModel.nonBruteHighTierFirepowerPower * 0.16
+    + bModel.skillPressure * 18;
+  const bT10Pressure = aModel.t9DirectFirepowerPower
+    + aModel.beastAntiT10BruteFirepowerPower * 0.38
+    + aModel.nonBruteHighTierFirepowerPower * 0.16
+    + aModel.skillPressure * 18;
+  const aT10Endurance = safeDivide(aModel.t10BruteShieldPower, Math.max(1, aT10Pressure));
+  const bT10Endurance = safeDivide(bModel.t10BruteShieldPower, Math.max(1, bT10Pressure));
+  const aPostT10CollapseRisk = safeDivide(bT9, Math.max(1, aT9)) * safeDivide(bModel.t9BruteFirepowerPower + 1, aModel.t9BruteFirepowerPower + 1);
+  const bPostT10CollapseRisk = safeDivide(aT9, Math.max(1, bT9)) * safeDivide(aModel.t9BruteFirepowerPower + 1, bModel.t9BruteFirepowerPower + 1);
+  const enduranceGap = safeDivide(aT10Endurance, Math.max(0.01, bT10Endurance));
+  const aNonBruteReachShare = safeDivide(aModel.nonBruteHighTierFirepowerPower + aModel.beastAntiT10BruteFirepowerPower * 0.35, Math.max(1, aModel.highTierFirepowerPower + aModel.eliteTierPower));
+  const bNonBruteReachShare = safeDivide(bModel.nonBruteHighTierFirepowerPower + bModel.beastAntiT10BruteFirepowerPower * 0.35, Math.max(1, bModel.highTierFirepowerPower + bModel.eliteTierPower));
+  const timeLimitLikely = aT10 >= 90000
+    && bT10 >= 90000
+    && aT9 >= 90000
+    && bT9 >= 90000
+    && aBruteShare >= 0.70
+    && bBruteShare >= 0.70
+    && aNonBruteReachShare <= 0.24
+    && bNonBruteReachShare <= 0.24;
+  const applies = aT10 >= 55000
+    && bT10 >= 55000
+    && aT9 >= 90000
+    && bT9 >= 90000
+    && aBruteShare >= 0.58
+    && bBruteShare >= 0.58;
+  return {
+    applies,
+    aT10Endurance,
+    bT10Endurance,
+    enduranceGap,
+    aPostT10CollapseRisk,
+    bPostT10CollapseRisk,
+    timeLimitLikely,
+  };
+}
+
+function t10FrontlineDecisionDeathRate(thisModel, opponentModel, isWinner, currentRate) {
+  const profile = t10BruteFrontlineDecisionProfile(thisModel, opponentModel);
+  if (!profile.applies) return currentRate;
+  const total = Math.max(1, thisModel.totalSoldiers || 0);
+  const t10Rate = safeDivide(thisModel.t10BruteShieldSoldiers, total);
+  const t9BruteRate = safeDivide(thisModel.t9BruteFirepowerSoldiers, total);
+  const opponentReachShare = safeDivide(
+    opponentModel.nonBruteHighTierFirepowerPower + opponentModel.beastAntiT10BruteFirepowerPower * 0.35,
+    Math.max(1, opponentModel.highTierFirepowerPower + opponentModel.eliteTierPower),
+  );
+  const spillover = t9BruteRate * (isWinner ? 0.035 : 0.075);
+  const reachSpillover = clamp(opponentReachShare / 0.18, 0, 1) * (isWinner ? 0.018 : 0.035);
+  const race = t10BruteDepletionRaceProfile(thisModel, opponentModel);
+  if (race.timeLimitLikely && race.enduranceGap >= 1.45) {
+    const advantage = clamp((race.enduranceGap - 1.25) / 1.05, 0, 1);
+    const t10Spend = 0.90 - advantage * 0.34;
+    const t9Spill = 0.08 - advantage * 0.045;
+    return clamp(t10Rate * t10Spend + t9BruteRate * t9Spill + reachSpillover * 0.8, 0.18, 0.58);
+  }
+  if (race.timeLimitLikely && race.enduranceGap <= 1 / 1.45) {
+    const disadvantage = clamp((1 / Math.max(0.01, race.enduranceGap) - 1.15) / 0.95, 0, 1);
+    const t10Spend = 0.78 + disadvantage * 0.22;
+    const t9Spill = 0.16 + disadvantage * 0.34;
+    return clamp(t10Rate * t10Spend + t9BruteRate * t9Spill + reachSpillover, 0.32, 0.82);
+  }
+  return clamp(t10Rate + spillover + reachSpillover, 0.18, 0.72);
 }
 
 // Estimate casualty rates from score/shield analysis.
@@ -337,27 +631,42 @@ function estimateCasualtyRates(winnerModel, loserModel, winnerProbability) {
   const loserShield = Math.min(2.0, Math.max(0, loserModel.shieldCoverage || 0));
   const winnerShield = Math.min(2.0, Math.max(0, winnerModel.shieldCoverage || 0));
   const winnerBruteCoreGap = (winnerModel.buffedBruteCorePower + 1) / Math.max(1, loserModel.buffedBruteCorePower + 1);
+  const winnerCavalryBreakthrough = cavalryBreakthroughProfile(winnerModel, loserModel);
+  const loserCavalryBreakthrough = cavalryBreakthroughProfile(loserModel, winnerModel);
+  const loserT10MixedTrade = t10MixedTradeProfile(loserModel, winnerModel);
+  const winnerNonMirrorWipeout = nonMirrorWipeoutProfile(winnerModel, loserModel);
   const loserCavalryReliance = safeDivide(
     loserModel.cavalryFirepowerPower,
     loserModel.highTierFirepowerPower + loserModel.eliteTierPower + loserModel.cavalryFirepowerPower,
   );
   const bruteCoreStopsCavalry = winnerBruteCoreGap >= 1.22
     && loserCavalryReliance >= 0.28
+    && !loserCavalryBreakthrough.applies
     && winnerModel.skillPressure >= loserModel.skillPressure * 1.03;
 
   // Loser death rate: 55% at even match → 97% at decisive.
   // Thin shield wall pushes toward higher casualties (front collapses early).
   const shieldPenalty = Math.max(0, 0.7 - loserShield) * 0.15;
-  const loserRate = Math.min(0.99, 0.55 + certainty * 0.42 + shieldPenalty + (bruteCoreStopsCavalry ? 0.035 : 0));
+  const cavalryBreakthroughPenalty = winnerCavalryBreakthrough.applies ? winnerCavalryBreakthrough.intensity * 0.16 : 0;
+  const nonMirrorWipeoutPenalty = winnerNonMirrorWipeout.applies ? 0.24 + winnerNonMirrorWipeout.intensity * 0.18 : 0;
+  const loserRateFloor = winnerNonMirrorWipeout.applies ? 0.92 + winnerNonMirrorWipeout.intensity * 0.07 : 0;
+  const loserRate = Math.max(loserRateFloor, Math.min(0.995,
+    0.55 + certainty * 0.42 + shieldPenalty + cavalryBreakthroughPenalty + nonMirrorWipeoutPenalty + (bruteCoreStopsCavalry ? 0.035 : 0)
+  ));
 
   // Winner death rate: 27% at even → 14% at decisive.
   // More loser shields = longer battle = more winner casualties.
   const baseWinnerRate = 0.27 - certainty * 0.13;
-  const winnerRate = Math.max(0.05, Math.min(0.50,
-    baseWinnerRate + loserShield * 0.07 - winnerShield * 0.03 - (bruteCoreStopsCavalry ? 0.085 : 0)
-  ));
+  const highTradeFloor = highTradeWinnerCasualtyFloor(winnerModel, loserModel, certainty);
+  const cavalryCounterTrade = loserCavalryBreakthrough.applies ? loserCavalryBreakthrough.intensity * 0.16 : 0;
+  const t10MixedTrade = loserT10MixedTrade.applies ? loserT10MixedTrade.intensity * 0.34 : 0;
+  const winnerRateCap = loserT10MixedTrade.applies ? 0.82 : 0.62;
+  const winnerRateFloor = loserT10MixedTrade.applies ? 0.50 + loserT10MixedTrade.intensity * 0.24 : highTradeFloor;
+  const winnerRate = Math.max(winnerRateFloor, Math.max(0.05, Math.min(winnerRateCap,
+    baseWinnerRate + loserShield * 0.07 - winnerShield * 0.03 + cavalryCounterTrade + t10MixedTrade - (bruteCoreStopsCavalry ? 0.085 : 0)
+  )));
 
-  return { winnerRate, loserRate };
+  return { winnerRate, loserRate, highTradeFloor };
 }
 
 function closeMirrorVarianceProfile(aModel, bModel, probability) {
@@ -406,11 +715,22 @@ function preBattleEstimate(side, thisSideModel, opponentModel, aProbability) {
   const winnerProb = isSideWinner ? aProbability : 1 - aProbability;
 
   const { winnerRate, loserRate } = estimateCasualtyRates(winnerModel, loserModel, winnerProb);
-  const thisRate = isSideWinner ? winnerRate : loserRate;
+  const baseRate = isSideWinner ? winnerRate : loserRate;
+  const thisRate = t10FrontlineDecisionDeathRate(thisSideModel, opponentModel, isSideWinner, baseRate);
 
   const soldiers = Number(side.soldiers) || 0;
-  const estimatedDeaths = Math.round(soldiers * thisRate);
-  const { rows, predictedDeathPowerLoss } = deathOrderPrediction(side, estimatedDeaths);
+  const baseEstimatedDeaths = Math.round(soldiers * thisRate);
+  const opponentReachShare = safeDivide(
+    opponentModel.nonBruteHighTierFirepowerPower + opponentModel.beastAntiT10BruteFirepowerPower * 0.35,
+    Math.max(1, opponentModel.highTierFirepowerPower + opponentModel.eliteTierPower),
+  );
+  const t10FrontSpent = safeDivide(baseEstimatedDeaths, Math.max(1, thisSideModel.t10BruteShieldSoldiers || 0));
+  const reachIntensity = clamp(opponentReachShare / 0.22, 0, 1);
+  const frontExposure = clamp((t10FrontSpent - 0.38) / 0.48, 0, 1);
+  const splashRate = reachIntensity * frontExposure * (isSideWinner ? 0.075 : 0.105);
+  const backlineSplashDeaths = Math.round(soldiers * splashRate);
+  const estimatedDeaths = Math.min(soldiers, baseEstimatedDeaths + backlineSplashDeaths);
+  const { rows, predictedDeathPowerLoss } = deathOrderPrediction(side, estimatedDeaths, { backlineSplashDeaths });
   const maxPowerLoss = Number(thisSideModel.rawPower) || predictedDeathPowerLoss;
   const cappedPowerLoss = Math.min(predictedDeathPowerLoss, maxPowerLoss);
   const mirror = closeMirrorVarianceProfile(thisSideModel, opponentModel, aProbability);
@@ -422,6 +742,8 @@ function preBattleEstimate(side, thisSideModel, opponentModel, aProbability) {
   return {
     deathRate: thisRate,
     estimatedDeaths,
+    baseEstimatedDeaths,
+    backlineSplashDeaths,
     deathOrderRows: rows,
     estimatedPowerLoss: cappedPowerLoss,
     maxPowerLoss,
@@ -440,6 +762,28 @@ function attachPowerLossRatios(aPreBattle, bPreBattle) {
   bPreBattle.powerLossRatio = aLoss ? bLoss / aLoss : null;
   aPreBattle.powerLossGapToOpponent = aLoss - bLoss;
   bPreBattle.powerLossGapToOpponent = bLoss - aLoss;
+}
+
+function timeLimitPowerLossDecisionProbability(match, aModel, bModel, baseProbability) {
+  if (survivalWinner(match)) return baseProbability;
+  const race = t10BruteDepletionRaceProfile(aModel, bModel);
+  if (!race.timeLimitLikely) return baseProbability;
+  const aPreBattle = preBattleEstimate(match.a, aModel, bModel, baseProbability);
+  const bPreBattle = preBattleEstimate(match.b, bModel, aModel, 1 - baseProbability);
+  const aLoss = Number(aPreBattle.estimatedPowerLoss) || 0;
+  const bLoss = Number(bPreBattle.estimatedPowerLoss) || 0;
+  if (!aLoss || !bLoss) return baseProbability;
+  const aDeathRate = safeDivide(aPreBattle.estimatedDeaths, Math.max(1, aModel.totalSoldiers || match.a.soldiers || 0));
+  const bDeathRate = safeDivide(bPreBattle.estimatedDeaths, Math.max(1, bModel.totalSoldiers || match.b.soldiers || 0));
+  const bothLikelySurvive = aDeathRate < 0.82 && bDeathRate < 0.82;
+  if (!bothLikelySurvive) return baseProbability;
+  const lossRatioForA = bLoss / Math.max(1, aLoss);
+  const lossRatioForB = aLoss / Math.max(1, bLoss);
+  if (lossRatioForA >= 1.34) return Math.max(baseProbability, 0.72);
+  if (lossRatioForB >= 1.34) return Math.min(baseProbability, 0.28);
+  if (lossRatioForA >= 1.16) return Math.max(baseProbability, 0.58);
+  if (lossRatioForB >= 1.16) return Math.min(baseProbability, 0.42);
+  return 0.5 + (baseProbability - 0.5) * 0.74;
 }
 
 function estimateTriggerCount(skill, rows, side) {
@@ -604,6 +948,9 @@ function unitRoleProfile(type, tier) {
 
   if (family === "beast") {
     if (includesTier(rules.frontBruiser, tier)) {
+      if (Number(tier) === 9) {
+        return { role: "bruiser", label: "mid shield", position: "front", shieldWeight: 1.34, firepowerWeight: 0.58, exposure: 1.26, reachWeight: 0.78 };
+      }
       return { role: "bruiser", label: "front bruiser", position: "front", shieldWeight: 1.2, firepowerWeight: 0.92, exposure: 1.18, reachWeight: 0.96 };
     }
     return { role: "firepower", label: "rear fire", position: "rear", shieldWeight: 0.7, firepowerWeight: 1.28, exposure: 0.72, reachWeight: 1.12 };
@@ -702,28 +1049,49 @@ function deathPhaseLabel(phase) {
   }[phase] || "line";
 }
 
-function deathOrderPrediction(side, incomingKills) {
+function deathOrderPrediction(side, incomingKills, options = {}) {
   const rows = rowList(side);
   const kills = Number(incomingKills) || 0;
   if (!rows.length || kills === 0) return { rows: [], predictedDeathPowerLoss: 0 };
+  const backlineSplashDeaths = Math.max(0, Math.round(Number(options.backlineSplashDeaths) || 0));
+  const hasT10BruteFront = rows.some((row) => (
+    normalizeType(row.type) === "infantry" &&
+    Number(row.tier) === 10 &&
+    (Number(row.soldiers) || 0) > 0
+  ));
 
   const weighted = rows.map((row) => {
     const type = normalizeType(row.type);
     const profile = unitRoleProfile(type, row.tier);
     const stats = getUnitStat(type, row.tier);
     const soldiers = Number(row.soldiers) || 0;
+    const t9BeastBehindT10Brute = hasT10BruteFront && type === "beast" && Number(row.tier) === 9;
+    const phase = t9BeastBehindT10Brute ? 2 : deathOrderPhase(profile);
     return {
       row,
       stats,
       profile,
       soldiers,
-      phase: deathOrderPhase(profile),
-      exposureScore: soldiers * deathOrderWeight(profile, row.tier),
+      phase,
+      exposureScore: soldiers * deathOrderWeight(profile, row.tier) * (t9BeastBehindT10Brute ? 0.42 : 1),
       predictedDeaths: 0,
     };
   });
+  const totalCapacity = weighted.reduce((sum, item) => sum + item.soldiers, 0);
+  if (kills >= totalCapacity) {
+    let fullPowerLoss = 0;
+    const fullRows = weighted.map(({ row, stats, soldiers, phase }) => {
+      const powerLoss = soldiers * (Number(stats.power) || 1);
+      fullPowerLoss += powerLoss;
+      return { type: row.type, tier: row.tier, soldiers, predictedDeaths: soldiers, powerLoss, deathOrderPhase: phase };
+    });
+    return { rows: fullRows, predictedDeathPowerLoss: fullPowerLoss };
+  }
 
-  let remainingKills = Math.min(kills, weighted.reduce((sum, item) => sum + item.soldiers, 0));
+  let remainingKills = Math.min(
+    Math.max(0, kills - backlineSplashDeaths),
+    totalCapacity,
+  );
   for (const phase of [1, 2, 3, 4]) {
     if (remainingKills <= 0) break;
     const phaseRows = weighted.filter((item) => item.phase === phase && item.predictedDeaths < item.soldiers);
@@ -745,6 +1113,43 @@ function deathOrderPrediction(side, incomingKills) {
     });
 
     remainingKills -= assigned;
+  }
+
+  let remainingSplash = Math.min(
+    backlineSplashDeaths,
+    weighted.reduce((sum, item) => sum + Math.max(0, item.soldiers - item.predictedDeaths), 0),
+  );
+  if (remainingSplash > 0) {
+    const splashRows = weighted.filter((item) => {
+      const type = normalizeType(item.row.type);
+      const tier = Number(item.row.tier) || 0;
+      if (item.predictedDeaths >= item.soldiers || tier < 9) return false;
+      if (type === "beast" && tier === 9 && hasT10BruteFront) return false;
+      if (type === "infantry" && tier >= 9) return false;
+      return type === "ranged" || type === "cavalry" || (type === "beast" && tier >= 10);
+    });
+    const totalSplashWeight = splashRows.reduce((sum, item) => {
+      const type = normalizeType(item.row.type);
+      const tier = Number(item.row.tier) || 0;
+      const typeWeight = type === "ranged" ? 1.18 : type === "cavalry" ? 1.08 : 0.72;
+      const tierWeight = tier >= 10 ? 1.18 : 1;
+      return sum + (item.soldiers - item.predictedDeaths) * typeWeight * tierWeight;
+    }, 0);
+    let assignedSplash = 0;
+    splashRows.forEach((item, index) => {
+      const type = normalizeType(item.row.type);
+      const tier = Number(item.row.tier) || 0;
+      const capacity = item.soldiers - item.predictedDeaths;
+      const typeWeight = type === "ranged" ? 1.18 : type === "cavalry" ? 1.08 : 0.72;
+      const tierWeight = tier >= 10 ? 1.18 : 1;
+      const share = totalSplashWeight > 0
+        ? capacity * typeWeight * tierWeight / totalSplashWeight
+        : 1 / Math.max(1, splashRows.length);
+      const target = index === splashRows.length - 1 ? remainingSplash - assignedSplash : Math.round(remainingSplash * share);
+      const deaths = Math.min(capacity, Math.max(0, target));
+      item.predictedDeaths += deaths;
+      assignedSplash += deaths;
+    });
   }
 
   let predictedDeathPowerLoss = 0;
@@ -858,9 +1263,13 @@ function sideModel(side) {
   let bruteAttackBase = 0;
   let cavalryAttackBase = 0;
   let cavalryFirepowerPower = 0;
+  let beastAntiT10BruteFirepowerPower = 0;
+  let beastAntiT10BruteSoldiers = 0;
   let highTierFirepowerPower = 0;
   let eliteTierPower = 0;
   let t8PlusPower = 0;
+  let t9DirectFirepowerPower = 0;
+  let t9DirectFirepowerSoldiers = 0;
   let t7BruteShieldPower = 0;
   let t7BruteShieldSoldiers = 0;
   let t10BruteShieldPower = 0;
@@ -877,6 +1286,8 @@ function sideModel(side) {
   let directBruteMainDeathPower = 0;
   let nonBruteHighTierFirepowerPower = 0;
   let nonBruteFireBuffPower = 0;
+  let smallT10BeastSoldiers = 0;
+  let smallT10BeastReliability = 1;
   let legacyShieldPower = 0;
   let buffedBruteShieldPower = 0;
   let buffedBruteCorePower = 0;
@@ -904,8 +1315,20 @@ function sideModel(side) {
     const frontRole = type === "infantry" ? 1.22 : type === "cavalry" ? 1.04 : type === "beast" ? 1.02 : 0.88;
     const rowPower = soldiers * (Number(stats.power) || 1);
     const rowBuffValue = buffs.attack * Math.sqrt(buffs.defense * buffs.hp) * buffs.damage;
-    const unitAttack = soldiers * stats.attack * buffs.attack * buffs.damage * attackRole;
-    const unitDefense = soldiers * (stats.defense + stats.hp * 1.8) * buffs.defense * buffs.hp * frontRole;
+    const smallT10Beast = type === "beast"
+      && Number(row.tier) === 10
+      && soldiers <= 20000
+      && safeDivide(soldiers, Math.max(1, totalSoldiers)) <= 0.08;
+    const lowBoostSmallT10Beast = smallT10Beast && buffs.attack * buffs.damage <= 7.5;
+    const t10BeastReliability = lowBoostSmallT10Beast
+      ? clamp(0.56 + safeDivide(soldiers, 20000) * 0.22, 0.58, 0.78)
+      : 1;
+    if (lowBoostSmallT10Beast) {
+      smallT10BeastSoldiers += soldiers;
+      smallT10BeastReliability = Math.min(smallT10BeastReliability, t10BeastReliability);
+    }
+    const unitAttack = soldiers * stats.attack * buffs.attack * buffs.damage * attackRole * t10BeastReliability;
+    const unitDefense = soldiers * (stats.defense + stats.hp * 1.8) * buffs.defense * buffs.hp * frontRole * Math.sqrt(t10BeastReliability);
     const tierMultiplier = highTierMultiplier(row.tier);
     const roleAttack = unitAttack * profile.firepowerWeight * profile.reachWeight * tierMultiplier / Math.sqrt(profile.exposure);
     const roleShield = unitDefense * profile.shieldWeight * Math.sqrt(tierMultiplier) / profile.exposure;
@@ -916,6 +1339,15 @@ function sideModel(side) {
     if (type === "infantry") bruteAttackBase += unitAttack;
     if (type === "cavalry") cavalryAttackBase += unitAttack;
     if (type === "cavalry" && profile.role !== "shield") cavalryFirepowerPower += rowPower * tierMultiplier * buffs.attack;
+    if (type === "beast" && (Number(row.tier) === 10 || Number(row.tier) === 8)) {
+      const antiBlockBonus = Number(row.tier) >= 10 ? 1.28 : 1.04;
+      beastAntiT10BruteFirepowerPower += rowPower * tierMultiplier * buffs.attack * buffs.damage * antiBlockBonus * t10BeastReliability / Math.sqrt(profile.exposure);
+      beastAntiT10BruteSoldiers += soldiers;
+    }
+    if (Number(row.tier) === 9 && profile.role !== "shield" && !(type === "beast" && profile.position === "front")) {
+      t9DirectFirepowerPower += roleAttack * Math.sqrt(buffs.attack * buffs.damage);
+      t9DirectFirepowerSoldiers += soldiers;
+    }
     if (Number(row.tier) >= 8) t8PlusPower += rowPower * tierMultiplier;
     if (type === "infantry" && Number(row.tier) === 7 && (profile.role === "shield" || profile.role === "bruiser")) {
       t7BruteShieldPower += rowPower;
@@ -940,10 +1372,10 @@ function sideModel(side) {
       t8BruteRoleAttackBase += roleAttack;
     }
     if (type !== "infantry" && profile.role !== "shield" && Number(row.tier) >= 8) {
-      nonBruteHighTierFirepowerPower += rowPower * tierMultiplier * buffs.attack * buffs.damage;
+      nonBruteHighTierFirepowerPower += rowPower * tierMultiplier * buffs.attack * buffs.damage * t10BeastReliability;
     }
     if (type !== "infantry" && Number(row.tier) >= 8) {
-      nonBruteFireBuffPower += rowPower * Math.max(0, rowBuffValue - 1);
+      nonBruteFireBuffPower += rowPower * Math.max(0, rowBuffValue - 1) * t10BeastReliability;
     }
     roleShieldBase += roleShield;
     firepowerSurvivalBase += survivedAttack;
@@ -1016,6 +1448,8 @@ function sideModel(side) {
     rawPower = soldiers;
     deathPowerLoss = Math.abs(Number(side.displayPowerDelta ?? side.powerDelta) || 0);
     highTierFirepowerPower = soldiers * 0.42;
+    t9DirectFirepowerPower = highTierFirepowerPower * 0.48;
+    t9DirectFirepowerSoldiers = soldiers * 0.38;
     eliteTierPower = soldiers * 0.12;
     t8PlusPower = highTierFirepowerPower + eliteTierPower;
     nonBruteHighTierFirepowerPower = highTierFirepowerPower * 0.55;
@@ -1034,9 +1468,10 @@ function sideModel(side) {
   const t9ToT10BruteRatio = safeDivide(t9BruteFirepowerSoldiers, Math.max(1, t10BruteShieldSoldiers));
   const t10BruteCoverRelief = clamp((1.05 - t9ToT10BruteRatio) / 0.55, 0, 0.42);
   const t9OverT10Pressure = clamp((t9ToT10BruteRatio - 1.15) / 0.85, 0, 1);
+  const topTierT10AnchorRelief = clamp((t10BruteShieldSoldiers - 95000) / 80000, 0, 0.24);
   const t9Overstack = clamp((t9BruteShare - 0.34) / 0.26, 0, 1);
   const t8Overstack = clamp((t8BruteShare - 0.22) / 0.24, 0, 1);
-  const t9CrowdingMultiplier = 1 - bruteFireCrowdingRelief - t10BruteCoverRelief + t9OverT10Pressure * 0.35;
+  const t9CrowdingMultiplier = 1 - bruteFireCrowdingRelief - t10BruteCoverRelief - topTierT10AnchorRelief + t9OverT10Pressure * 0.35;
   const t8CrowdingMultiplier = 1 - bruteFireCrowdingRelief;
   const t9BruteCongestionPenalty = t9Overstack * clamp(t9CrowdingMultiplier, 0, 1.15) * 0.24;
   const t8BruteCongestionPenalty = t8Overstack * clamp(t8CrowdingMultiplier, 0, 1) * 0.18;
@@ -1085,7 +1520,7 @@ function sideModel(side) {
   const triggerSetupScore = nonBruteTriggerScore + cavalryMortalTriggerScore + bruteTriggerScore;
   const skillPressure = beastPressure + triggerSetupScore;
   const shieldPlanPower = t10BruteShieldPower + buffedBruteShieldPower + legacyShieldPower * 18 + nonBruteTriggerScore * 120 + bruteTriggerScore * 60;
-  const breakthroughPower = highTierFirepowerPower + eliteTierPower * 0.75 + t9BruteFirepowerPower * 0.18 + skillPressure * 42;
+  const breakthroughPower = highTierFirepowerPower + eliteTierPower * 0.75 + t9BruteFirepowerPower * 0.18 + beastAntiT10BruteFirepowerPower * 0.12 + skillPressure * 42;
   const activeFamilyCount = FAMILY_ORDER.filter((type) => (activeFamilyRows[type] || 0) > 0).length;
   const weightedFamilyBuff = safeDivide(familyBuffPower, rawPower);
   const mainTierSpendRate = safeDivide(directHighTierMainDeathPower, Math.max(1, rawPower));
@@ -1107,6 +1542,8 @@ function sideModel(side) {
     highTierFirepowerPower,
     eliteTierPower,
     t8PlusPower,
+    t9DirectFirepowerPower,
+    t9DirectFirepowerSoldiers,
     t7BruteShieldPower,
     t7BruteShieldSoldiers,
     t10BruteShieldPower,
@@ -1119,6 +1556,7 @@ function sideModel(side) {
     t9ToT10BruteRatio,
     t10BruteCoverRelief,
     t9OverT10Pressure,
+    topTierT10AnchorRelief,
     t8BruteFirepowerPower,
     buffedBruteSecondLinePower,
     bruteSecondLineSoldiers,
@@ -1128,6 +1566,8 @@ function sideModel(side) {
     bruteMainSpendRate,
     nonBruteHighTierFirepowerPower,
     nonBruteFireBuffPower,
+    smallT10BeastSoldiers,
+    smallT10BeastReliability,
     legacyShieldPower,
     buffedBruteShieldPower,
     triggerBaitRows,
@@ -1142,6 +1582,8 @@ function sideModel(side) {
     shieldPlanPower,
     buffedBruteCorePower,
     cavalryFirepowerPower,
+    beastAntiT10BruteFirepowerPower,
+    beastAntiT10BruteSoldiers,
     beastPressure,
     breakthroughPower,
     rawPower,
@@ -1246,7 +1688,9 @@ function decisiveProbability(aModel, bModel) {
   const shieldPlanGap = (aModel.shieldPlanPower + 1) / Math.max(1, bModel.shieldPlanPower + 1);
   const bruteCoreGap = (aModel.buffedBruteCorePower + 1) / Math.max(1, bModel.buffedBruteCorePower + 1);
   const t10BruteShieldGap = (aModel.t10BruteShieldPower + 1) / Math.max(1, bModel.t10BruteShieldPower + 1);
+  const t10BruteSoldierGap = (aModel.t10BruteShieldSoldiers + 1) / Math.max(1, bModel.t10BruteShieldSoldiers + 1);
   const t9BruteFireGap = (aModel.t9BruteFirepowerPower + 1) / Math.max(1, bModel.t9BruteFirepowerPower + 1);
+  const antiT10BeastGap = (aModel.beastAntiT10BruteFirepowerPower + 1) / Math.max(1, bModel.beastAntiT10BruteFirepowerPower + 1);
   const aCavalryReliance = safeDivide(aModel.cavalryFirepowerPower, aModel.highTierFirepowerPower + aModel.eliteTierPower + aModel.cavalryFirepowerPower);
   const bCavalryReliance = safeDivide(bModel.cavalryFirepowerPower, bModel.highTierFirepowerPower + bModel.eliteTierPower + bModel.cavalryFirepowerPower);
   const aLegacyShieldReliance = safeDivide(aModel.legacyShieldPower, aModel.legacyShieldPower + aModel.eliteTierPower + aModel.highTierFirepowerPower);
@@ -1257,6 +1701,47 @@ function decisiveProbability(aModel, bModel) {
   const powerLossGapForB = bLoss && aLoss ? aLoss / Math.max(1, bLoss) : 1;
   const aMidfightRisk = midfightT8SlugfestProfile(aModel, bModel);
   const bMidfightRisk = midfightT8SlugfestProfile(bModel, aModel);
+  const aT7T9Pressure = t7ShieldT9PressureProfile(aModel, bModel);
+  const bT7T9Pressure = t7ShieldT9PressureProfile(bModel, aModel);
+  const t10Race = t10BruteDepletionRaceProfile(aModel, bModel);
+  const aCavalryBreakthrough = cavalryBreakthroughProfile(aModel, bModel);
+  const bCavalryBreakthrough = cavalryBreakthroughProfile(bModel, aModel);
+  const aT10MixedTrade = t10MixedTradeProfile(aModel, bModel);
+  const bT10MixedTrade = t10MixedTradeProfile(bModel, aModel);
+  const aNonMirrorWipeout = nonMirrorWipeoutProfile(aModel, bModel);
+  const bNonMirrorWipeout = nonMirrorWipeoutProfile(bModel, aModel);
+
+  if (aT7T9Pressure.severe && skillGap <= 1.18 && bModel.t9DirectFirepowerPower >= aModel.t9DirectFirepowerPower * 0.92) {
+    return 0.38;
+  }
+  if (bT7T9Pressure.severe && skillGap >= 1 / 1.18 && aModel.t9DirectFirepowerPower >= bModel.t9DirectFirepowerPower * 0.92) {
+    return 0.62;
+  }
+  if (aT7T9Pressure.applies && skillGap <= 1.08 && bModel.t9DirectFirepowerPower >= aModel.t9DirectFirepowerPower * 1.05) {
+    return 0.44;
+  }
+  if (bT7T9Pressure.applies && skillGap >= 1 / 1.08 && aModel.t9DirectFirepowerPower >= bModel.t9DirectFirepowerPower * 1.05) {
+    return 0.56;
+  }
+  if (t10Race.applies && t10Race.enduranceGap >= (t10Race.timeLimitLikely ? 1.55 : 1.28) && t10Race.bPostT10CollapseRisk >= 1.04 && skillGap >= 0.82) {
+    return applyMidfightT8SlugfestCap(t10Race.enduranceGap >= 1.85 ? 0.86 : (t10Race.timeLimitLikely ? 0.74 : 0.72), aMidfightRisk);
+  }
+  if (t10Race.applies && t10Race.enduranceGap <= 1 / (t10Race.timeLimitLikely ? 1.55 : 1.28) && t10Race.aPostT10CollapseRisk >= 1.04 && skillGap <= 1 / 0.82) {
+    return 1 - applyMidfightT8SlugfestCap(1 / t10Race.enduranceGap >= 1.85 ? 0.86 : (t10Race.timeLimitLikely ? 0.74 : 0.72), bMidfightRisk);
+  }
+
+  if (aCavalryBreakthrough.applies && aCavalryBreakthrough.intensity >= 0.45 && protectedFireGap >= 0.72) {
+    return applyMidfightT8SlugfestCap(0.68 + aCavalryBreakthrough.intensity * 0.16, aMidfightRisk);
+  }
+  if (bCavalryBreakthrough.applies && bCavalryBreakthrough.intensity >= 0.45 && protectedFireGap <= 1 / 0.72) {
+    return 1 - applyMidfightT8SlugfestCap(0.68 + bCavalryBreakthrough.intensity * 0.16, bMidfightRisk);
+  }
+  if (aNonMirrorWipeout.applies && protectedFireGap >= 0.88) {
+    return applyMidfightT8SlugfestCap(0.74 + aNonMirrorWipeout.intensity * 0.12, aMidfightRisk);
+  }
+  if (bNonMirrorWipeout.applies && protectedFireGap <= 1 / 0.88) {
+    return 1 - applyMidfightT8SlugfestCap(0.74 + bNonMirrorWipeout.intensity * 0.12, bMidfightRisk);
+  }
 
   if (shieldPlanGap >= 1.35 && skillGap >= 1.10 && aModel.eliteTierPower >= bModel.eliteTierPower * 0.55) {
     return applyMidfightT8SlugfestCap(0.985, aMidfightRisk);
@@ -1269,6 +1754,18 @@ function decisiveProbability(aModel, bModel) {
   }
   if (t10BruteShieldGap <= 1 / 1.22 && t9BruteFireGap <= 1 / 1.12 && skillGap <= 1 / 0.92) {
     return 1 - applyMidfightT8SlugfestCap(0.965, bMidfightRisk);
+  }
+  if (antiT10BeastGap >= 1.45 && aModel.beastAntiT10BruteSoldiers >= 25000 && bModel.t10BruteShieldSoldiers >= 90000 && skillGap >= 0.86) {
+    return applyMidfightT8SlugfestCap(0.78, aMidfightRisk);
+  }
+  if (antiT10BeastGap <= 1 / 1.45 && bModel.beastAntiT10BruteSoldiers >= 25000 && aModel.t10BruteShieldSoldiers >= 90000 && skillGap <= 1 / 0.86) {
+    return 1 - applyMidfightT8SlugfestCap(0.78, bMidfightRisk);
+  }
+  if (aModel.t10BruteShieldSoldiers >= 145000 && t10BruteSoldierGap >= 1.55 && t9BruteFireGap >= 0.58 && skillGap >= 0.82) {
+    return applyMidfightT8SlugfestCap(t10BruteSoldierGap >= 1.82 ? 0.94 : 0.88, aMidfightRisk);
+  }
+  if (bModel.t10BruteShieldSoldiers >= 145000 && t10BruteSoldierGap <= 1 / 1.55 && t9BruteFireGap <= 1 / 0.58 && skillGap <= 1 / 0.82) {
+    return 1 - applyMidfightT8SlugfestCap(1 / t10BruteSoldierGap >= 1.82 ? 0.94 : 0.88, bMidfightRisk);
   }
   if (bruteCoreGap >= 1.22 && shieldPlanGap >= 1.10 && skillGap >= 1.03 && bCavalryReliance >= 0.28) {
     return applyMidfightT8SlugfestCap(0.94, aMidfightRisk);
@@ -1308,8 +1805,10 @@ function adjustedProbability(match, aModel, bModel) {
   if (survival === "a") return 0.995;
   if (survival === "b") return 0.005;
   const decisive = decisiveProbability(aModel, bModel);
-  if (decisive !== null) return decisive;
-  return closeHighTierVarianceAdjustment(aModel, bModel, duelProbability(aModel, bModel));
+  const baseProbability = decisive !== null
+    ? decisive
+    : closeHighTierVarianceAdjustment(aModel, bModel, duelProbability(aModel, bModel));
+  return timeLimitPowerLossDecisionProbability(match, aModel, bModel, baseProbability);
 }
 
 function predictedWinner(match, probability) {
@@ -1827,7 +2326,19 @@ function predictionReason(aModel, bModel) {
   const fireGap = aModel.protectedFirepower / Math.max(1, bModel.protectedFirepower);
   const breakthroughGap = aModel.breakthroughPower / Math.max(1, bModel.breakthroughPower);
   const t10BruteShieldGap = (aModel.t10BruteShieldPower + 1) / Math.max(1, bModel.t10BruteShieldPower + 1);
+  const t10BruteSoldierGap = (aModel.t10BruteShieldSoldiers + 1) / Math.max(1, bModel.t10BruteShieldSoldiers + 1);
   const t9BruteFireGap = (aModel.t9BruteFirepowerPower + 1) / Math.max(1, bModel.t9BruteFirepowerPower + 1);
+  const antiT10BeastGap = (aModel.beastAntiT10BruteFirepowerPower + 1) / Math.max(1, bModel.beastAntiT10BruteFirepowerPower + 1);
+  const aT7T9Pressure = t7ShieldT9PressureProfile(aModel, bModel);
+  const bT7T9Pressure = t7ShieldT9PressureProfile(bModel, aModel);
+  const t10FrontlineLock = t10BruteFrontlineDecisionProfile(aModel, bModel);
+  const t10Race = t10BruteDepletionRaceProfile(aModel, bModel);
+  const aCavalryBreakthrough = cavalryBreakthroughProfile(aModel, bModel);
+  const bCavalryBreakthrough = cavalryBreakthroughProfile(bModel, aModel);
+  const aT10MixedTrade = t10MixedTradeProfile(aModel, bModel);
+  const bT10MixedTrade = t10MixedTradeProfile(bModel, aModel);
+  const aNonMirrorWipeout = nonMirrorWipeoutProfile(aModel, bModel);
+  const bNonMirrorWipeout = nonMirrorWipeoutProfile(bModel, aModel);
   const dinoGap = aModel.dino - bModel.dino;
   const parts = [];
   parts.push(attackGap >= 1 ? `A攻撃 ${attackGap.toFixed(2)}倍` : `B攻撃 ${(1 / attackGap).toFixed(2)}倍`);
@@ -1837,8 +2348,28 @@ function predictionReason(aModel, bModel) {
   parts.push(breakthroughGap >= 1 ? `A突破 ${breakthroughGap.toFixed(2)}倍` : `B突破 ${(1 / breakthroughGap).toFixed(2)}倍`);
   if (t10BruteShieldGap >= 1.18) parts.push(`A T10蛮兵盾 ${t10BruteShieldGap.toFixed(2)}倍`);
   if (t10BruteShieldGap <= 1 / 1.18) parts.push(`B T10蛮兵盾 ${(1 / t10BruteShieldGap).toFixed(2)}倍`);
+  if (aModel.t10BruteShieldSoldiers >= 145000 && t10BruteSoldierGap >= 1.55) parts.push("A T10蛮兵量が別格");
+  if (bModel.t10BruteShieldSoldiers >= 145000 && t10BruteSoldierGap <= 1 / 1.55) parts.push("B T10蛮兵量が別格");
   if (t9BruteFireGap >= 1.14) parts.push(`A T9蛮兵火力 ${t9BruteFireGap.toFixed(2)}倍`);
   if (t9BruteFireGap <= 1 / 1.14) parts.push(`B T9蛮兵火力 ${(1 / t9BruteFireGap).toFixed(2)}倍`);
+  if (aT7T9Pressure.applies) parts.push(`A T7盾がB T9火力圧 ${aT7T9Pressure.t9ToT7.toFixed(1)}倍を受ける`);
+  if (bT7T9Pressure.applies) parts.push(`B T7盾がA T9火力圧 ${bT7T9Pressure.t9ToT7.toFixed(1)}倍を受ける`);
+  if (t10FrontlineLock.applies) parts.push("両軍蛮兵偏重大兵数のT10前列決着型");
+  if (t10Race.applies && t10Race.enduranceGap >= 1.18) parts.push(`A T10持続力 ${t10Race.enduranceGap.toFixed(2)}倍`);
+  if (t10Race.applies && t10Race.enduranceGap <= 1 / 1.18) parts.push(`B T10持続力 ${(1 / t10Race.enduranceGap).toFixed(2)}倍`);
+  if (t10Race.timeLimitLikely) parts.push("T10多量で時間切れ寄り、両者生存時は予想パワー損失で判定");
+  if (t10Race.applies && t10Race.aPostT10CollapseRisk >= 1.18) parts.push(`A T10消滅後のT9崩壊リスク ${t10Race.aPostT10CollapseRisk.toFixed(2)}倍`);
+  if (t10Race.applies && t10Race.bPostT10CollapseRisk >= 1.18) parts.push(`B T10消滅後のT9崩壊リスク ${t10Race.bPostT10CollapseRisk.toFixed(2)}倍`);
+  if (aCavalryBreakthrough.applies) parts.push(`A騎兵突破リスク ${aCavalryBreakthrough.intensity.toFixed(2)}`);
+  if (bCavalryBreakthrough.applies) parts.push(`B騎兵突破リスク ${bCavalryBreakthrough.intensity.toFixed(2)}`);
+  if (aT10MixedTrade.applies) parts.push(`A T10混合トレード ${aT10MixedTrade.intensity.toFixed(2)}`);
+  if (bT10MixedTrade.applies) parts.push(`B T10混合トレード ${bT10MixedTrade.intensity.toFixed(2)}`);
+  if (aNonMirrorWipeout.applies) parts.push(`A非ミラー全滅圧 ${aNonMirrorWipeout.intensity.toFixed(2)}`);
+  if (bNonMirrorWipeout.applies) parts.push(`B非ミラー全滅圧 ${bNonMirrorWipeout.intensity.toFixed(2)}`);
+  if (antiT10BeastGap >= 1.35) parts.push(`A巨獣の対T10蛮兵火力 ${antiT10BeastGap.toFixed(2)}倍`);
+  if (antiT10BeastGap <= 1 / 1.35) parts.push(`B巨獣の対T10蛮兵火力 ${(1 / antiT10BeastGap).toFixed(2)}倍`);
+  if (aModel.smallT10BeastSoldiers > 0) parts.push("A少数T10巨獣は仕事前に落ちるリスク");
+  if (bModel.smallT10BeastSoldiers > 0) parts.push("B少数T10巨獣は仕事前に落ちるリスク");
   if (Math.abs(dinoGap) > 500) parts.push(dinoGap > 0 ? "A恐竜優勢" : "B恐竜優勢");
   const aMidfightRisk = midfightT8SlugfestProfile(aModel, bModel);
   const bMidfightRisk = midfightT8SlugfestProfile(bModel, aModel);

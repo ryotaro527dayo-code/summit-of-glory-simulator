@@ -460,3 +460,225 @@ One complete battle set is enough to start. More samples will improve model cali
   - Northtown T9 brute `239,342`, kills `147,491`, survived `116,597`.
 - Lesson: more T9 brute did not produce better T9 fire efficiency. The stronger side had much thicker T10 brute cover and a healthier T9/T10 ratio.
 - Simulator update: T9 brute congestion now accounts for T9/T10 brute ratio. Thick T10 cover reduces T9 congestion; T9 greatly exceeding T10 increases receiver/congestion pressure modestly.
+
+## 2026-05-23 - Top-tier T10 brute threshold correction
+
+- Reviewed tournament candidate results from `ScreenRecording_05-23-2026 12-17-33_1.MP4` and `ScreenRecording_05-23-2026 10-29-19_1.MP4`.
+- User emphasized that the pre-update simulator result is important: at this level, a difference of only several tens of thousands of T10 brute can flip a result.
+- Kept the `faruk28` interpretation as a separate tier: `229,098` T10 brute is not just a small edge over `120k`-class T10 brute anchors.
+- Simulator update:
+  - Adds a top-tier T10 brute threshold condition when one side has at least `145k` T10 brute and a `1.55x+` T10 brute count edge, as long as T9 firepower is not absent.
+  - Adds modest T10-anchor relief to T9 brute congestion so `120k`+ T10 brute anchors do not over-penalize large T9 brute groups purely for crowding.
+  - Adds high-tier giant/beast anti-T10-brute breakthrough power because T10 brute can block cavalry/ranged attacks but not giant attacks.
+  - Separates T10 giant as rear-row, high-survival firepower from T9 giant, which the user clarified is mainly a shield/receiver row rather than a meaningful firepower row.
+- Added lesson file: `samples/lesson-top-tier-t10-brute-threshold-2026-05-23.json`.
+
+## 2026-05-23 - Icewing Ptera all-warrior buff
+
+- Added `氷翼プテラ` to `samples/beast-buff-rules.json`.
+- Confirmed from `ScreenRecording_05-23-2026 21-46-48_1.MP4`: Lv75 ★0 shows all-warrior attack/defense `+216.20%`.
+- Formula: Lv1 ★0 = `46%`, level growth `+2.3%`, star growth `+46%`.
+- Added first skill `勇士の怒り`: all-warrior attack `+10%` per skill level; video shows Lv2 = `+20%`.
+- Added all-family beast stat/skill handling in `app.js` and allowed star `0` in skill estimation and quick input.
+- Validation: `node --check app.js`, JSON parse, and `node scripts\validate-role-model.js` passed.
+
+## 2026-05-24 - Winner high-trade power-loss floor
+
+- Reviewed the tournament result pattern where the predicted winner was correct but winner-side power loss was far too low.
+- Key example: `Triggà` beat `Mehmet Taha Can`; loser max loss was predicted almost exactly, but the winning side still lost most of its T7 brute shield while T9 brute survived and dealt the main damage.
+- Key example: `スター錦野` beat `Nightfáll`; loser max loss was correct, but the winner suffered a high-trade victory rather than a clean low-loss win.
+- Simulator update:
+  - Keeps the T7 shield + protected T9 brute pattern as a valid win condition.
+  - Adds a high-trade winner casualty floor only when the winner is likely spending a T7-heavy/low-T10 shield plan and the opponent still has enough T8/T9+ multi-family firepower to consume the shield.
+  - This is intentionally a power-loss correction, not a broad win-probability nerf.
+- Validation: `node --check app.js`, JSON parse, and `node scripts\validate-role-model.js` passed.
+
+## 2026-05-24 - T7 brute shield vs thick T9 firepower
+
+- Reviewed the `LUPIN III` vs `NUSRET` result.
+- NUSRET had `181,758` T9 troops:
+  - T9 brute `69,043`
+  - T9 cavalry `46,937`
+  - T9 ranged `45,977`
+  - T9 beast `19,801`
+- Lesson: a few tens of thousands of T7 brute shields can still matter against T8-heavy or low-T9 opponents, but should not be treated as enough to hold against thick T9 direct firepower.
+- Simulator update:
+  - Tracks T9 direct firepower soldiers/power separately from generic T8+ power.
+  - Adds a T7-shield-vs-T9-pressure profile when T7 brute shield is small, T10 anchoring is low, and the opponent has thick T9 direct firepower.
+  - Uses this profile to raise winner-side high-trade casualties and to prevent thin T7 shield plans from being over-favored in close predictions.
+- Validation: `node --check app.js` and `node scripts\validate-role-model.js` passed.
+
+## 2026-05-24 - Brute-heavy large-battle T10 frontline finish
+
+- Reviewed the `dona` vs `Northtown` result pattern.
+- User clarified:
+  - T9 brute has range 1 and mostly attacks the front row.
+  - In brute-heavy large troop battles, both sides can keep many soldiers alive even when both T10 brute front rows are fully spent.
+  - When non-brute troop families are numerous, longer reach makes full-wipe or near-full-wipe endings much more likely.
+- Simulator update:
+  - Adds a `T10 brute frontline decision` profile for large, brute-heavy mirrors.
+  - Conditions are intentionally narrow: both sides around 280k+ soldiers, both have 90k+ T10 brute, both have 90k+ T9 brute, both are brute-mass-heavy, and both have low non-brute high-tier reach.
+  - When active, pre-battle power-loss prediction is based on T10 brute full spend plus small T9 spillover instead of pushing toward full wipe.
+  - Prediction reasons now label this as `両軍蛮兵偏重大兵数のT10前列決着型`.
+- Validation: `node --check app.js` and `node scripts\validate-role-model.js` passed.
+
+## 2026-05-24 - T10 depletion race before T9 collapse
+
+- Reviewed the follow-up hypothesis for brute-heavy large battles:
+  - When both sides have enough T9 brute/direct firepower, the battle often turns on which side loses its T10 brute front first.
+  - Once T10 brute disappears, T9 brute becomes the front row and can collapse quickly, because T9 brute range is short and it is no longer protected by the T10 layer.
+  - If there were no time limit, the side whose T10 runs out first would usually lose in this pattern.
+- Simulator update:
+  - Adds a T10 depletion-race profile for matches where both sides have meaningful T10 brute shields and 90k+ T9 direct firepower.
+  - Compares each side's T10 endurance against the opponent's T9/direct/T10-breaking pressure.
+  - Adds a post-T10-collapse T9 risk check so the side that loses T10 first is not overvalued just because it still has many T9 brute soldiers on paper.
+  - Prediction reasons now show `T10持続力` and `T10消滅後のT9崩壊リスク` when this pattern is active.
+
+## 2026-05-24 - Time-limit cap for large T10 mirrors
+
+- Refined the T10 depletion-race rule:
+  - In matches where both sides have large T10 brute shields and large T9 brute/direct firepower, the fight is very likely to end by time limit before a full post-T10 collapse plays out.
+  - The simulator now treats this as `T10多量で時間切れ寄り`.
+  - In this pattern, a small T10 endurance edge no longer pushes the winner too hard; the edge must be larger before the T10 depletion race affects win probability strongly.
+  - Power-loss prediction still uses the T10-front spend model, because both sides can keep many non-front soldiers alive when brute range is short.
+
+## 2026-05-24 - Time-limit winner uses predicted power loss
+
+- Refined large T10 mirror prediction after user clarified the actual win condition:
+  - If both sides still have survivors when time expires, the side with the larger displayed power loss loses.
+  - Therefore T10 endurance alone should not decide the winner when both armies are likely to survive.
+- Simulator update:
+  - In `T10多量で時間切れ寄り` matches, the simulator now calculates pre-battle power-loss estimates before finalizing probability.
+  - If both sides are likely to survive, the lower predicted power-loss side is favored.
+  - A large power-loss gap can flip the prediction even if the other side has the larger T10 brute shield.
+  - Prediction reasons now state that time-limit mirrors use predicted power loss when both sides survive.
+
+## 2026-05-24 - Strong T10 endurance can preserve winner T10
+
+- Reviewed the `faruk28` vs `Northtown` result:
+  - `faruk28` won with power loss `-1,778,896`.
+  - `Northtown` lost with power loss `-2,437,055`.
+  - Both sides survived, so the lower power-loss side won.
+  - `faruk28` T10 row: `229,098` initial, `118,837` dead, `110,261` survived.
+  - `Northtown` T10 brute row: `120,000` initial, `120,000` dead, `0` survived.
+  - `Northtown` T9 brute row also took heavy spillover: `239,342` initial, `122,745` dead, `116,597` survived.
+- Simulator update:
+  - In large T10 mirror/time-limit patterns, a large T10 endurance edge now preserves part of the stronger side's T10 front instead of forcing near-full T10 spend.
+  - The weaker side now loses all/most T10 and can spill roughly half of its T9 brute into deaths when its T10 layer collapses first.
+  - This directly corrects the previous inversion where `faruk28` was predicted to have much higher power loss than `Northtown`.
+
+## 2026-05-24 - T10 collapse is gradual, not fixed
+
+- Refined the large T10 mirror casualty rule:
+  - The weaker side no longer automatically treats T10 as fully spent as soon as the T10 endurance threshold is crossed.
+  - T10 death rate and T9 spillover now scale gradually with the endurance disadvantage.
+  - A moderate disadvantage can still leave some T10 alive at time limit.
+  - A large disadvantage approaches the observed `Northtown` pattern: T10 nearly/all spent and heavy T9 brute spillover.
+  - The stronger side also scales gradually: a larger endurance edge preserves more T10, while a smaller edge still spends more of the T10 front.
+
+## 2026-06-07 - T9 beast stays covered while T10 brute remains
+
+- Reviewed `MeTeHaNS8` vs `어미범` result from `ScreenRecording_06-07-2026 09-59-12_1.MP4`.
+- Prediction direction was correct: `MeTeHaNS8` won and the opponent wiped.
+- Actual power deltas:
+  - `MeTeHaNS8`: `-731,408`, deaths `69,104`, survived `147,796`
+  - `어미범`: `-1,925,014`, deaths `225,100`, survived `0`
+- The opponent max-loss prediction matched, but the winner-side loss was under-predicted (`-401k..-602k` predicted vs `-731k` actual).
+- Important death-order lesson from user review:
+  - T9 beast stayed almost intact because T10 brute was still alive.
+  - In this formation, T10 brute is the foremost line. T9 beast should not be treated as sharing the first casualty layer while T10 brute remains.
+  - If both a brute line and beast line exist, the brute line appears to be consumed first; T9 beast should become exposed only after the T10 brute layer is mostly gone.
+  - Winner-side T10 ranged, T9 cavalry, and T9 ranged still took losses, likely from opponent T9 cavalry/ranged attacks reaching past the front.
+- Simulator update:
+  - `deathOrderPrediction` now delays T9 beast exposure when the same side has a T10 brute front.
+  - The change is intentionally narrow: T9 beast keeps its front/bruiser role when there is no T10 brute front, but is treated as a covered follow-up line when T10 brute is present.
+  - Backline splash from enemy T9 cavalry/ranged is noted but not broadly modeled yet; needs more result samples before changing winner-side death-rate distribution.
+
+## 2026-06-07 - Low-boost small T10 beast can fail into strong brute fronts
+
+- User reported repeated results where adding only about `10k..20k` T10 beast did not behave like reliable rear firepower against high-boost T10/T9 brute fronts:
+  - T10 beast often wiped.
+  - Kill contribution was near zero, sometimes only around ten kills from a `10k` T10 beast row.
+  - This happened even though the row should theoretically sit behind a large T10/T9 brute mass.
+- User clarified this should not mean small T10 beast is always ineffective:
+  - Low-boost T10 beast is especially poor against high-boost brute-heavy fronts.
+  - Against mixed cavalry/ranged/brute/beast compositions, even lower-boost T10 beast may still find useful targets and contribute.
+- Current interpretation:
+  - Small, low-boost T10 beast rows should not be treated as stable anti-T10-brute firepower into thick, high-buff brute fronts.
+  - Possible causes include low beast buffs vs high brute buffs, brute counter/retaliation skills, targeting rules for beast vertical rows, or the row being removed before it gets enough attack cycles.
+  - The important prediction rule is practical: `10k..20k` low-boost T10 beast can be "all loss, almost no work" when the opponent's main mass is high-boost brute.
+- Simulator update:
+  - Adds a narrow reliability penalty for small, low-boost T10 beast rows.
+  - Applies only when T10 beast soldiers are `<=20,000`, `<=8%` of total soldiers, and estimated beast attack/damage is low.
+  - Reduces that row's effective attack, anti-T10-brute firepower, non-brute high-tier firepower, and fire-buff contribution.
+  - Does not penalize larger T10 beast investment, so a true beast-heavy plan can still be evaluated as strong.
+
+## 2026-06-07 - Non-brute T10/T9 fire must pass a buff matchup check
+
+- User clarified an important general rule:
+  - Do not treat T10/T9 ranged, cavalry, or beast firepower as automatically effective just because the tier is high or the attack can reach.
+  - Whether cavalry/ranged/beast fire is an effective hit must always consider the boost matchup.
+  - Compare the attacking family's attack/damage buffs against the target family's defense/HP/damage-reduction side.
+- Prediction rule:
+  - High-tier cavalry/ranged/beast can be valuable against mixed formations or lower-boost targets.
+  - The same rows can be much less effective against high-boost T10/T9 brute fronts.
+  - For predictions, describe these as conditional firepower rather than guaranteed breakthrough.
+- Future simulator direction:
+  - Add pairwise effective-hit ratios such as `attacker family attack/damage` divided by `target brute defense/HP`.
+  - Use those ratios to scale T10-brute-front damage and backline splash.
+  - Keep current troop-count and reach logic, but gate it by buff matchup instead of assuming reach equals impact.
+
+## 2026-06-07 - Backline splash from reach fire
+
+- Follow-up from `MeTeHaNS8` vs `어미범`:
+  - `MeTeHaNS8` T10 brute survived (`20,061` left), so T9 beast remained almost untouched.
+  - Even with T10 brute still alive, T10 ranged, T9 cavalry, and T9 ranged took meaningful deaths.
+  - This indicates some opponent ranged/cavalry/reach fire lands behind the front while the front is still being spent.
+- Simulator update:
+  - `preBattleEstimate` now calculates a small `backlineSplashDeaths` pool from opponent non-brute high-tier reach share and this side's estimated T10 brute front spend.
+  - `deathOrderPrediction` can distribute that splash separately after normal front-line deaths.
+  - Splash targets T10/T9 ranged, T10/T9 cavalry, and T10 beast.
+  - T9 beast is excluded from splash while T10 brute exists, preserving the observed protection of the T9 beast vertical row.
+  - The model is intentionally gated by T10 front exposure so backline deaths stay small when the front is barely touched.
+
+## 2026-06-07 - T10 brute shield is not brute firepower
+
+- Reviewed the oral-result calibration for `ココ` vs `サブ34`.
+- Prediction miss:
+  - Pre-result estimate favored `ココ` because it over-valued `122k` T10 brute as a decisive shield advantage.
+  - Actual result: `ココ` wiped, while `サブ34` had about `73k` survivors.
+- User interpretation:
+  - `ココ` had strong brute boosts, but almost all brute investment was T10 brute.
+  - T10 brute is primarily a defensive/vertical shield, not the main damage layer.
+  - Without T9/T8 brute firepower behind that boost, the high brute boost did not convert into enough kills.
+  - `サブ34` won through high-boost cavalry fire: T10 cavalry and T9 cavalry were major kill contributors, with T10 beast also contributing.
+- Simulator update:
+  - Adds a narrow `cavalryBreakthroughProfile`.
+  - It applies when the defender leans heavily on T10 brute shield, has little T9/T8 brute fire support, and the attacker has high cavalry fire reliance/pressure.
+  - When active, the model can favor the cavalry-heavy attacker before generic shield-plan rules over-credit the T10 brute wall.
+  - Casualty rates also increase loser wipe risk when the winner has this cavalry breakthrough, and increase winner trade damage if the loser has it.
+  - Adds a narrow `t10MixedTradeProfile` for large four-family T10 armies.
+  - This captures the opposite side of the same sample: `ココ` lost, but its T10 cavalry/ranged/beast mix still dealt heavy distributed damage before wiping.
+  - When active, winner casualty caps/floors are raised so a cavalry-breakthrough winner can still lose a large part of its army.
+- Prediction rule:
+  - Do not equate "thick T10 brute" with "brute-side damage output."
+  - Check whether the brute boost has actual T9/T8 brute fire rows to use it.
+  - Against a T10-only brute shield, very high cavalry attack/damage with large T10/T9 cavalry counts can be the main battle-winning firepower.
+  - If the losing side is a large T10 four-family mixed army, still expect heavy trade damage even when it is ultimately wiped.
+
+## 2026-06-07 - Non-mirror fights can run to wipeout
+
+- Follow-up on `Delitto` vs `Wanggg`:
+  - The longer-fight loss distribution matched the actual result closely.
+  - User clarified the reason was not simply "long battle time."
+  - The battle had a meaningful damage/loss gap and was not a mass T10 brute mirror.
+  - Because `Wanggg` did not have a large T10 brute front, the fight could proceed all the way to wipeout instead of timing out with both sides alive.
+- Prediction rule:
+  - Keep the time-limit caution for true T10/T9 brute mass mirrors.
+  - In non-mirror cases where one side has only a very thin T10 brute layer and the opponent has T10 brute plus large T9 brute fire, a sufficient advantage can push the thin-T10 side to full wipeout.
+  - Do not treat T7/T8/T9 brute plus T9 beast/ranged/cavalry layers as guaranteed time-limit survivors when the power-loss gap is large.
+- Simulator update:
+  - Adds a narrow `nonMirrorWipeoutProfile`.
+  - It is disabled when the large T10 mirror time-limit profile is active.
+  - It applies when the winner has at least moderate T10 brute, large T9 brute fire, a large T10 gap, and the loser has only a very small T10 brute share.
+  - When active, loser death rate is pushed toward wipeout and the reason text reports a non-mirror wipeout pressure.

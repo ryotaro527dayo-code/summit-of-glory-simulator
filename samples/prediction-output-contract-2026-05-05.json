@@ -14,6 +14,9 @@
     "excludeResultInfo": true,
     "excludeAggregateBuffScreen": true,
     "useOnlyPredictionVisibleInfo": true,
+    "mustUseWebSimulatorForPredictions": true,
+    "webSimulatorLogicPath": "app.js",
+    "webSimulatorLogicExecutionAllowed": true,
     "mustPersistUserMandatoryRulesToJson": true
   },
   "persistenceRules": [
@@ -21,6 +24,12 @@
     "Persist mandatory rules to an appropriate JSON contract or calibration file so the rule survives recovery and future simulator work.",
     "If the mandatory rule affects prediction output format, add it to this prediction-output contract JSON.",
     "If the mandatory rule affects beast stats, troop rules, calibration samples, or simulator coefficients, add it to the corresponding JSON data file and mention the file in WORKLOG.md."
+  ],
+  "simulatorExecutionRules": [
+    "For future battle predictions, always run the web simulator logic before finalizing the answer.",
+    "Using the same app.js logic programmatically is acceptable when browser automation is unavailable.",
+    "State whether the prediction was run through the visible web UI or through app.js logic execution.",
+    "If the simulator could not be run, clearly say so and mark the prediction as provisional rather than final."
   ],
   "requiredPredictionOutput": [
     "winner",
